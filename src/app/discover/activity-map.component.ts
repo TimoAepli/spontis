@@ -11,6 +11,7 @@ import {
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { addBaseTiles } from '../core/map-tiles';
+import { ActivityGroup } from '../core/logic/groups';
 import { participation } from '../core/logic/participation';
 import { ST_GALLEN } from '../core/logic/geo';
 import { formatTime } from '../core/logic/time';
@@ -27,6 +28,8 @@ export class ActivityMapComponent implements AfterViewInit, OnDestroy {
   private readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('map');
 
   readonly activities = input.required<Activity[]>();
+  /** Gruppe pro Aktivität (bestimmt die Farbe des Pins) */
+  readonly groups = input<Map<string, ActivityGroup>>(new Map());
 
   private map?: L.Map;
   private markers = L.layerGroup();
@@ -75,7 +78,7 @@ export class ActivityMapComponent implements AfterViewInit, OnDestroy {
       const p = participation(a.participantCount, a.minParticipants);
       const icon = L.divIcon({
         className: '',
-        html: `<div class="sp-pin${p.isHappening ? ' happening' : ''}">
+        html: `<div class="sp-pin grp-${this.groups().get(a.id) ?? 'public'}${p.isHappening ? ' happening' : ''}">
                  <ion-icon name="${CATEGORIES[a.category].icon}"></ion-icon>
                  <span class="sp-pin-time">${formatTime(a.startsAt)}</span>
                </div>`,

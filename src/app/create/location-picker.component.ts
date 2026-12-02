@@ -3,7 +3,9 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  effect,
   inject,
+  input,
   output,
   signal,
   viewChild,
@@ -70,6 +72,8 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   private readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('map');
 
   readonly picked = output<PickedLocation>();
+  /** Bereits gesetzter Treffpunkt (beim Bearbeiten) */
+  readonly initial = input<{ lat: number; lng: number } | null>(null);
 
   readonly results = signal<Place[]>([]);
   readonly searching = signal(false);
@@ -93,6 +97,7 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
 
     this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
     this.resizeObserver.observe(this.mapEl().nativeElement);
+    this.showInitial();
   }
 
   ngOnDestroy(): void {
@@ -138,6 +143,20 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
     } catch {
       /* Name kann man auch selbst eingeben */
     }
+  }
+
+  constructor() {
+    // Beim Bearbeiten kommt der Treffpunkt erst nach dem Laden → dann anzeigen
+    effect(() => {
+      if (this.initial()) this.showInitial();
+    });
+  }
+
+  private showInitial(): void {
+    const p = this.initial();
+    if (!p || !this.map) return;
+    this.placeMarker(p.lat, p.lng);
+    this.map.setView([p.lat, p.lng], 16);
   }
 
   private placeMarker(lat: number, lng: number): void {

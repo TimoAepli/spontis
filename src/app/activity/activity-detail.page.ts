@@ -17,16 +17,18 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { openOutline, shareOutline } from 'ionicons/icons';
+import { createOutline, gitNetworkOutline, globeOutline, openOutline, shareOutline } from 'ionicons/icons';
 import { AuthService } from '../core/auth.service';
 import { DataSource } from '../core/data/data-source';
 import { friendRequestMessage, shouldOfferFriendship } from '../core/logic/friends';
-import { missingHint, participation } from '../core/logic/participation';
+import { friendsLine } from '../core/logic/groups';
+import { missingHint, participation, spotsHint } from '../core/logic/participation';
+import { visibilityDescription } from '../core/logic/visibility';
 import { sharePath, shareText } from '../core/logic/share-text';
 import { formatTime, relativeStart } from '../core/logic/time';
 import { firstNameError } from '../core/logic/username';
 import { MetricsService } from '../core/metrics.service';
-import { Activity, CATEGORIES, Participant, VISIBILITY_LABELS } from '../core/models';
+import { Activity, CATEGORIES, Participant, VISIBILITY_ICONS } from '../core/models';
 import { appLink, ShareService } from '../core/share.service';
 import { StaticMapComponent } from './static-map.component';
 import { HappeningBadgeComponent } from '../shared/happening-badge.component';
@@ -101,7 +103,7 @@ export class ActivityDetailPage implements OnInit, OnDestroy {
   });
   readonly progress = computed(() => {
     const a = this.activity();
-    return a ? participation(a.participantCount, a.minParticipants) : null;
+    return a ? participation(a.participantCount, a.minParticipants, a.maxParticipants) : null;
   });
   readonly hint = computed(() => {
     const p = this.progress();
@@ -121,9 +123,17 @@ export class ActivityDetailPage implements OnInit, OnDestroy {
   });
   readonly visibilityLabel = computed(() => {
     const a = this.activity();
-    if (!a) return '';
-    return a.visibility === 'friends' ? 'Nur Freunde (mit Link für alle)' : VISIBILITY_LABELS[a.visibility];
+    return a ? visibilityDescription(a.visibility, a.visibilityAfter, a.visibilitySwitchAt, this.now()) : '';
   });
+  readonly visibilityIcon = computed(() => {
+    const a = this.activity();
+    return a ? VISIBILITY_ICONS[a.visibilityNow] : 'people-outline';
+  });
+  readonly spots = computed(() => {
+    const p = this.progress();
+    return p ? spotsHint(p) : '';
+  });
+  readonly friends = computed(() => friendsLine(this.activity()?.friendNames ?? []));
   readonly mapsLink = computed(() => {
     const a = this.activity();
     return a ? `https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lng}` : '';
@@ -142,7 +152,7 @@ export class ActivityDetailPage implements OnInit, OnDestroy {
   private wasHappening: boolean | null = null;
 
   constructor() {
-    addIcons({ shareOutline, openOutline });
+    addIcons({ shareOutline, openOutline, createOutline, gitNetworkOutline, globeOutline });
     // «Findet statt» erreicht → kurze Animation
     effect(() => {
       const happening = this.progress()?.isHappening ?? null;

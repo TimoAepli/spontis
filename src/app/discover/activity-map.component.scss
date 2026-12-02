@@ -46,8 +46,36 @@
     border-bottom: 0;
   }
 
+  // Farben pro Gruppe (wie die Punkte in den Filtern)
+  &.grp-with_friends {
+    background: #5a78b0;
+
+    &::after {
+      border-top-color: #5a78b0;
+    }
+  }
+
+  &.grp-public {
+    background: #fff;
+    color: var(--sp-navy);
+    border: 2px solid var(--sp-navy);
+  }
+
+  &.grp-mine {
+    background: #fff;
+    color: var(--sp-navy);
+    border: 2px solid var(--sp-spark);
+
+    &::after {
+      border-top-color: var(--sp-spark);
+    }
+  }
+
+  // «Findet statt» hat immer Vorrang
   &.happening {
     background: var(--sp-spark);
+    color: #fff;
+    border: 0;
 
     &::after {
       border-top-color: var(--sp-spark);

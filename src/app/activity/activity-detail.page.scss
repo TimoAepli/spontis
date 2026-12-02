@@ -168,6 +168,33 @@ ion-button.register {
   color: var(--sp-muted);
 }
 
+.limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--sp-muted);
+
+  &.full {
+    font-weight: 700;
+    color: var(--sp-navy);
+  }
+}
+
+.friends-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 -8px;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 18px;
+    color: var(--sp-muted);
+  }
+}
+
 .share {
   margin-top: 14px;
   --border-width: 1px;

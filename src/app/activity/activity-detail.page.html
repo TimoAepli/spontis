@@ -63,7 +63,7 @@
           <span>von {{ a.creatorFirstName }}</span>
         </p>
         <p class="meta">
-          <ion-icon [name]="a.visibility === 'friends' ? 'lock-closed-outline' : 'navigate-outline'" aria-hidden="true" />
+          <ion-icon [name]="visibilityIcon()" aria-hidden="true" />
           <span>{{ visibilityLabel() }}</span>
         </p>
       </header>
@@ -82,6 +82,12 @@
         <app-segments [count]="p.count" [min]="p.min" size="large" />
         @if (!p.isHappening) {
           <p class="hint">{{ hint() }}</p>
+        }
+        @if (p.max !== null) {
+          <p class="limit" [class.full]="p.isFull">
+            <ion-icon name="people-outline" aria-hidden="true" />
+            Höchstens {{ p.max }} Personen, {{ spots() }}
+          </p>
         }
       </section>
 
@@ -111,6 +117,13 @@
         </ul>
       </section>
 
+      @if (friends()) {
+        <p class="friends-line">
+          <ion-icon name="people-outline" aria-hidden="true" />
+          {{ friends() }}
+        </p>
+      }
+
       @if (isCreator()) {
         <ion-button class="delete" fill="clear" color="danger" expand="block" (click)="confirmDelete()">
           Aktivität löschen
@@ -139,9 +152,11 @@
                 [ngModel]="guestName()"
                 (ngModelChange)="guestName.set($event ?? '')"
               />
-              <ion-button type="submit" size="large" color="secondary" [disabled]="busy()">
+              <ion-button type="submit" size="large" color="secondary" [disabled]="busy() || progress()!.isFull">
                 @if (busy()) {
                   <ion-spinner name="crescent" />
+                } @else if (progress()!.isFull) {
+                  Ausgebucht
                 } @else {
                   Ich bin dabei
                 }
@@ -156,7 +171,10 @@
             </p>
           </form>
         } @else if (isCreator()) {
-          <p class="own">Du organisierst diese Aktivität.</p>
+          <ion-button expand="block" size="large" fill="outline" color="primary" [routerLink]="['/a', a.id, 'bearbeiten']">
+            <ion-icon slot="start" name="create-outline" />
+            Bearbeiten
+          </ion-button>
         } @else if (a.isJoined) {
           <ion-button expand="block" size="large" fill="outline" color="primary" [disabled]="busy()" (click)="leave()">
             @if (busy()) {
@@ -166,9 +184,11 @@
             }
           </ion-button>
         } @else {
-          <ion-button expand="block" size="large" color="secondary" [disabled]="busy()" (click)="join()">
+          <ion-button expand="block" size="large" color="secondary" [disabled]="busy() || progress()!.isFull" (click)="join()">
             @if (busy()) {
               <ion-spinner name="crescent" />
+            } @else if (progress()!.isFull) {
+              Ausgebucht
             } @else {
               Ich bin dabei
             }

@@ -21,6 +21,24 @@
           </ion-segment-button>
         </ion-segment>
       </div>
+      <div class="filters" role="radiogroup" aria-label="Gruppe">
+        @for (f of filters; track f.value) {
+          <button
+            type="button"
+            class="filter"
+            role="radio"
+            [class]="'filter grp-' + f.value"
+            [class.active]="filter() === f.value"
+            [attr.aria-checked]="filter() === f.value"
+            (click)="filter.set(f.value)"
+          >
+            @if (f.value !== 'all') {
+              <span class="dot" aria-hidden="true"></span>
+            }
+            {{ f.label }}
+          </button>
+        }
+      </div>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -40,7 +58,12 @@
       <p>Zum Aktualisieren nach unten ziehen.</p>
     </div>
   } @else if (view() === 'karte') {
-    <app-activity-map [activities]="activities()" />
+    <app-activity-map [activities]="activities()" [groups]="groupById()" />
+  } @else if (activities().length === 0 && filter() !== 'all') {
+    <div class="sp-empty">
+      <p class="sp-empty-title">Hier ist heute nichts</p>
+      <p>Wähle oben «Alle», um alle Aktivitäten von heute zu sehen.</p>
+    </div>
   } @else if (activities().length === 0) {
     <div class="sp-empty">
       <img class="empty-mark" src="brand/mark.svg" alt="" width="96" height="71" />
@@ -48,10 +71,19 @@
       <p>Starte etwas mit dem Plus-Knopf. Deine Freunde sehen es sofort.</p>
     </div>
   } @else {
-    <ol class="agenda" aria-label="Aktivitäten von heute, nach Startzeit">
-      @for (a of activities(); track a.id) {
-        <li><app-activity-card [activity]="a" [now]="now()" /></li>
-      }
-    </ol>
+    @for (section of sections(); track section.group) {
+      <section class="group" [attr.aria-label]="groupLabels[section.group]">
+        <h2 class="group-title">
+          <span class="dot grp-{{ section.group }}" aria-hidden="true"></span>
+          {{ groupLabels[section.group] }}
+          <span class="group-count">{{ section.items.length }}</span>
+        </h2>
+        <ol class="agenda">
+          @for (a of section.items; track a.id) {
+            <li><app-activity-card [activity]="a" [now]="now()" /></li>
+          }
+        </ol>
+      </section>
+    }
   }
 </ion-content>

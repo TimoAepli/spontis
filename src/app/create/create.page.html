@@ -1,9 +1,9 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/entdecken" text="Abbrechen" icon="" />
+      <ion-back-button [defaultHref]="isEdit() ? '/a/' + id() : '/tabs/entdecken'" text="Abbrechen" icon="" />
     </ion-buttons>
-    <ion-title>Neue Aktivität</ion-title>
+    <ion-title>{{ isEdit() ? 'Aktivität bearbeiten' : 'Neue Aktivität' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -89,7 +89,7 @@
     <!-- Treffpunkt -->
     <section class="block" [class.has-error]="shownErrors().place">
       <h2>Wo?</h2>
-      <app-location-picker (picked)="onPicked($event)" />
+      <app-location-picker [initial]="initialPoint()" (picked)="onPicked($event)" />
       @if (lat() !== null) {
         <label class="place-name">
           <span class="label">Name des Treffpunkts</span>
@@ -108,8 +108,8 @@
       }
     </section>
 
-    <!-- Mindestanzahl -->
-    <section class="block">
+    <!-- Mindestanzahl und Limit -->
+    <section class="block" [class.has-error]="shownErrors().maxParticipants">
       <h2>Ab wie vielen Personen?</h2>
       <div class="stepper">
         <button
@@ -135,35 +135,106 @@
       </div>
       <app-segments class="preview" [count]="1" [min]="minParticipants()" size="large" />
       <p class="help">Du bist das erste Feld. Sind alle Felder voll, zeigt spontis «Findet statt».</p>
+
+      <div class="option-row">
+        <div>
+          <strong>Personenlimit</strong>
+          <span>Danach kann niemand mehr beitreten.</span>
+        </div>
+        <ion-toggle
+          aria-label="Personenlimit"
+          [checked]="limitOn()"
+          (ionChange)="limitOn.set($event.detail.checked)"
+        />
+      </div>
+      @if (limitOn()) {
+        <div class="stepper">
+          <button
+            type="button"
+            aria-label="Limit eine Person weniger"
+            [disabled]="maxParticipants() <= minParticipants()"
+            (click)="changeLimit(-1)"
+          >
+            <ion-icon name="remove" aria-hidden="true" />
+          </button>
+          <div class="value" aria-live="polite">
+            <strong>{{ maxParticipants() }}</strong>
+            <span>Personen höchstens</span>
+          </div>
+          <button
+            type="button"
+            aria-label="Limit eine Person mehr"
+            [disabled]="maxParticipants() >= maxLimit"
+            (click)="changeLimit(1)"
+          >
+            <ion-icon name="add" aria-hidden="true" />
+          </button>
+        </div>
+      }
+      @if (shownErrors().maxParticipants; as err) {
+        <p class="error">{{ err }}</p>
+      }
     </section>
 
     <!-- Sichtbarkeit -->
-    <section class="block">
+    <section class="block" [class.has-error]="shownErrors().switch">
       <h2>Wer sieht es?</h2>
-      <div class="visibility">
-        <button
-          type="button"
-          class="vis"
-          [class.active]="visibility() === 'friends'"
-          [attr.aria-pressed]="visibility() === 'friends'"
-          (click)="selectVisibility('friends')"
-        >
-          <ion-icon name="people-outline" aria-hidden="true" />
-          <strong>Nur Freunde</strong>
-          <span>In «Entdecken» nur für deine Freunde. Wer den Link hat, kann auch beitreten.</span>
-        </button>
-        <button
-          type="button"
-          class="vis"
-          [class.active]="visibility() === 'nearby'"
-          [attr.aria-pressed]="visibility() === 'nearby'"
-          (click)="selectVisibility('nearby')"
-        >
-          <ion-icon name="navigate-outline" aria-hidden="true" />
-          <strong>Alle in der Nähe</strong>
-          <span>Für alle im Umkreis von 15 km sichtbar.</span>
-        </button>
+      <div class="visibility" role="radiogroup" aria-label="Sichtbarkeit">
+        @for (v of visibilities; track v) {
+          <button
+            type="button"
+            class="vis"
+            role="radio"
+            [class.active]="visibility() === v"
+            [attr.aria-checked]="visibility() === v"
+            (click)="selectVisibility(v)"
+          >
+            <ion-icon [name]="visIcons[v]" aria-hidden="true" />
+            <span class="vis-text">
+              <strong>{{ visLabels[v] }}</strong>
+              <span>{{ visHints[v] }}</span>
+            </span>
+            <span class="radio" aria-hidden="true"></span>
+          </button>
+        }
       </div>
+      <p class="help">Wer den Link bekommt, kann die Aktivität immer sehen und beitreten.</p>
+
+      <div class="option-row">
+        <div>
+          <strong>Später ändern</strong>
+          <span>Zum Beispiel zuerst nur Freunde, dann öffentlich.</span>
+        </div>
+        <ion-toggle aria-label="Sichtbarkeit später ändern" [checked]="switchOn()" (ionChange)="setSwitchOn($event.detail.checked)" />
+      </div>
+      @if (switchOn()) {
+        <div class="switch">
+          <p class="switch-label">Wechseln auf</p>
+          <div class="chips">
+            @for (v of switchTargets(); track v) {
+              <button type="button" class="chip" [class.active]="visibilityAfter() === v" (click)="visibilityAfter.set(v)">
+                {{ visLabels[v] }}
+              </button>
+            }
+          </div>
+          <p class="switch-label">Wann?</p>
+          <div class="chips">
+            @if (existingSwitchAt()) {
+              <button type="button" class="chip" [class.active]="switchDelay() === 'keep'" (click)="switchDelay.set('keep')">
+                {{ keepLabel() }}
+              </button>
+            }
+            @for (m of switchDelays; track m) {
+              <button type="button" class="chip" [class.active]="switchDelay() === m" (click)="switchDelay.set(m)">
+                {{ delayLabel(m) }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @if (shownErrors().switch; as err) {
+        <p class="error">{{ err }}</p>
+      }
     </section>
 
     <!-- unsichtbarer Submit, damit «Enter» auf der Tastatur funktioniert -->
@@ -178,7 +249,7 @@
         @if (busy()) {
           <ion-spinner name="crescent" />
         } @else {
-          Aktivität erstellen
+          {{ isEdit() ? 'Änderungen speichern' : 'Aktivität erstellen' }}
         }
       </ion-button>
     </div>

@@ -13,9 +13,9 @@ import {
 } from '@ionic/angular/standalone';
 import { DataSource } from '../core/data/data-source';
 import { isDemoMode } from '../core/demo-mode';
-import { ST_GALLEN } from '../core/logic/geo';
+import { AuthService } from '../core/auth.service';
+import { ActivityGroup, GROUP_LABELS, groupActivities, groupOf } from '../core/logic/groups';
 import { sortByStart } from '../core/logic/time';
-import { isInDiscoverRange } from '../core/logic/visibility';
 import { Activity } from '../core/models';
 import { ActivityCardComponent } from './activity-card.component';
 import { ActivityMapComponent } from './activity-map.component';
@@ -43,6 +43,7 @@ type View = 'liste' | 'karte';
 })
 export class DiscoverPage implements ViewWillEnter, OnDestroy {
   private readonly data = inject(DataSource);
+  private readonly auth = inject(AuthService);
 
   readonly view = signal<View>('liste');
   /** Demo-Modus gut sichtbar markieren */
@@ -59,13 +60,37 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
   readonly now = signal(new Date());
   private readonly all = signal<Activity[]>([]);
 
-  /** Nach Startzeit sortiert; «Alle in der Nähe» nur im Umkreis von St. Gallen. */
-  readonly activities = computed(() =>
-    sortByStart(this.all().filter((a) => isInDiscoverRange(a, ST_GALLEN))),
-  );
+  /** Filter oben: alle oder nur eine Gruppe (gilt für Liste und Karte) */
+  readonly filter = signal<'all' | Exclude<ActivityGroup, 'mine'>>('all');
+  readonly filters = [
+    { value: 'all' as const, label: 'Alle' },
+    { value: 'friends' as const, label: GROUP_LABELS.friends },
+    { value: 'with_friends' as const, label: GROUP_LABELS.with_friends },
+    { value: 'public' as const, label: GROUP_LABELS.public },
+  ];
+  readonly groupLabels = GROUP_LABELS;
+  private readonly myId = computed(() => this.auth.profile()?.id ?? null);
 
-  // «in 25 Min.» jede Minute aktualisieren
+  /** Nach Startzeit sortiert und nach dem gewählten Filter */
+  readonly activities = computed(() => {
+    const f = this.filter();
+    const sorted = sortByStart(this.all());
+    return f === 'all' ? sorted : sorted.filter((a) => groupOf(a, this.myId()) === f);
+  });
+
+  /** Für die Liste: Abschnitte «Von dir», «Von Freunden», «Mit Freunden», «Öffentlich» */
+  readonly sections = computed(() => groupActivities(this.activities(), this.myId()));
+
+  /** Für die Karte: Gruppe pro Aktivität (Farbe der Pins) */
+  readonly groupById = computed(() => {
+    const map = new Map<string, ActivityGroup>();
+    for (const a of this.activities()) map.set(a.id, groupOf(a, this.myId()));
+    return map;
+  });
+
+  // «in 25 Min.» jede Minute aktualisieren; geplante Sichtbarkeitswechsel alle 2 Min. nachladen
   private readonly clock = setInterval(() => this.now.set(new Date()), 60_000);
+  private readonly refreshTimer = setInterval(() => void this.load(), 120_000);
 
   private firstLoadDone = false;
 
@@ -88,6 +113,7 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.clock);
+    clearInterval(this.refreshTimer);
     clearTimeout(this.reloadTimer);
     this.unwatch();
   }

@@ -145,3 +145,22 @@
     color: var(--sp-spark);
   }
 }
+
+.meta.friends {
+  color: var(--sp-navy);
+  font-weight: 600;
+}
+
+.spots {
+  font-size: 13px;
+  color: var(--sp-muted);
+}
+
+.full {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sp-sunken);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sp-navy);
+}

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -15,34 +15,44 @@ import {
   IonPopover,
   IonSpinner,
   IonTitle,
+  IonToggle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { add, gitNetworkOutline, globeOutline, remove } from 'ionicons/icons';
+import { AuthService } from '../core/auth.service';
 import { DataSource } from '../core/data/data-source';
-import { MetricsService } from '../core/metrics.service';
 import {
   ActivityDraft,
+  clampLimit,
   clampParticipants,
+  MAX_LIMIT,
   MAX_PARTICIPANTS,
   MIN_PARTICIPANTS,
   validateDraft,
 } from '../core/logic/activity-draft';
+import { formatTime, isoForToday, isToday, suggestStart, timeFromIso, todayAt } from '../core/logic/time';
+import { defaultVisibility, switchTimeIn } from '../core/logic/visibility';
+import { MetricsService } from '../core/metrics.service';
 import {
-  formatTime,
-  isoForToday,
-  isToday,
-  suggestStart,
-  timeFromIso,
-  todayAt,
-} from '../core/logic/time';
-import { defaultVisibility } from '../core/logic/visibility';
-import { CATEGORIES, Category, Visibility } from '../core/models';
-import { LocationPickerComponent, PickedLocation } from './location-picker.component';
+  CATEGORIES,
+  Category,
+  Visibility,
+  VISIBILITY_HINTS,
+  VISIBILITY_ICONS,
+  VISIBILITY_LABELS,
+} from '../core/models';
 import { SegmentsComponent } from '../shared/segments.component';
-import { addIcons } from 'ionicons';
-import { add, remove } from 'ionicons/icons';
+import { LocationPickerComponent, PickedLocation } from './location-picker.component';
 
-/** Neue Aktivität für heute erstellen. */
+/** Wann soll die Sichtbarkeit wechseln? Minuten ab jetzt, oder den bisherigen Zeitpunkt behalten. */
+type SwitchDelay = number | 'keep';
+
+/**
+ * Aktivität erstellen (/neu) oder eine eigene bearbeiten (/a/:id/bearbeiten).
+ * Beim Bearbeiten sind alle Felder vorausgefüllt.
+ */
 @Component({
   selector: 'app-create',
   imports: [
@@ -61,26 +71,33 @@ import { add, remove } from 'ionicons/icons';
     IonButton,
     IonSpinner,
     IonIcon,
+    IonToggle,
     SegmentsComponent,
     LocationPickerComponent,
   ],
   templateUrl: './create.page.html',
   styleUrl: './create.page.scss',
 })
-export class CreatePage {
+export class CreatePage implements OnInit {
   private readonly data = inject(DataSource);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastController);
   private readonly metrics = inject(MetricsService);
 
-  constructor() {
-    addIcons({ add, remove });
-    this.metrics.formOpened();
-  }
+  /** Gesetzt beim Bearbeiten (/a/:id/bearbeiten) */
+  readonly id = input<string>();
+  readonly isEdit = computed(() => !!this.id());
 
   readonly categories = Object.entries(CATEGORIES) as [Category, (typeof CATEGORIES)[Category]][];
+  readonly visibilities: Visibility[] = ['friends', 'friends_of_friends', 'public'];
+  readonly visLabels = VISIBILITY_LABELS;
+  readonly visHints = VISIBILITY_HINTS;
+  readonly visIcons = VISIBILITY_ICONS;
   readonly minAllowed = MIN_PARTICIPANTS;
   readonly maxAllowed = MAX_PARTICIPANTS;
+  readonly maxLimit = MAX_LIMIT;
+  readonly switchDelays = [30, 60, 120, 180];
 
   // Formularwerte
   readonly category = signal<Category | null>(null);
@@ -90,9 +107,21 @@ export class CreatePage {
   readonly lng = signal<number | null>(null);
   readonly placeName = signal('');
   readonly minParticipants = signal(3);
+  readonly limitOn = signal(false);
+  readonly maxParticipants = signal(6);
   readonly visibility = signal<Visibility>('friends');
+  readonly switchOn = signal(false);
+  readonly visibilityAfter = signal<Visibility>('public');
+  readonly switchDelay = signal<SwitchDelay>(60);
   /** Hat die Person die Sichtbarkeit selbst gewählt? Dann nicht mehr automatisch ändern. */
   private visibilityTouched = false;
+
+  // Bearbeiten: Ausgangslage
+  readonly loading = signal(false);
+  readonly initialPoint = signal<{ lat: number; lng: number } | null>(null);
+  private originalTime: string | undefined;
+  private currentCount = 0;
+  readonly existingSwitchAt = signal<Date | null>(null);
 
   readonly submitted = signal(false);
   readonly busy = signal(false);
@@ -105,11 +134,18 @@ export class CreatePage {
     lng: this.lng(),
     placeName: this.placeName(),
     minParticipants: this.minParticipants(),
+    maxParticipants: this.limitOn() ? this.maxParticipants() : null,
     visibility: this.visibility(),
+    visibilityAfter: this.switchOn() ? this.visibilityAfter() : null,
   }));
-  readonly errors = computed(() => validateDraft(this.draft()));
+  readonly errors = computed(() =>
+    validateDraft(this.draft(), { currentCount: this.currentCount, originalTime: this.originalTime }),
+  );
   /** Fehler erst nach dem ersten Absenden anzeigen. */
   readonly shownErrors = computed(() => (this.submitted() ? this.errors() : {}));
+
+  /** Mögliche Ziele für den Wechsel: alle ausser der jetzigen Sichtbarkeit */
+  readonly switchTargets = computed(() => this.visibilities.filter((v) => v !== this.visibility()));
 
   /** Schnellwahl für die Startzeit */
   readonly quickTimes = computed(() => {
@@ -127,6 +163,47 @@ export class CreatePage {
   // Zeit-Rad: ion-datetime braucht ein Datum mit Uhrzeit («2026-12-02T18:30»)
   readonly timeIso = computed(() => isoForToday(this.time()));
 
+  constructor() {
+    addIcons({ add, remove, globeOutline, gitNetworkOutline });
+  }
+
+  async ngOnInit(): Promise<void> {
+    const id = this.id();
+    if (!id) {
+      this.metrics.formOpened();
+      return;
+    }
+    // Bearbeiten: Aktivität laden und Felder füllen
+    this.loading.set(true);
+    await this.auth.init();
+    const a = await this.data.getActivity(id).catch(() => null);
+    if (!a || a.creatorId !== this.auth.profile()?.id) {
+      await this.router.navigate(['/a', id], { replaceUrl: true });
+      return;
+    }
+    this.category.set(a.category);
+    this.title.set(a.title);
+    this.time.set(formatTime(a.startsAt));
+    this.originalTime = formatTime(a.startsAt);
+    this.lat.set(a.lat);
+    this.lng.set(a.lng);
+    this.initialPoint.set({ lat: a.lat, lng: a.lng });
+    this.placeName.set(a.placeName);
+    this.minParticipants.set(a.minParticipants);
+    this.limitOn.set(a.maxParticipants !== null);
+    this.maxParticipants.set(a.maxParticipants ?? Math.max(6, a.minParticipants));
+    this.currentCount = a.participantCount;
+    this.visibility.set(a.visibility);
+    this.visibilityTouched = true;
+    if (a.visibilityAfter && a.visibilitySwitchAt) {
+      this.switchOn.set(true);
+      this.visibilityAfter.set(a.visibilityAfter);
+      this.existingSwitchAt.set(a.visibilitySwitchAt);
+      this.switchDelay.set('keep');
+    }
+    this.loading.set(false);
+  }
+
   onTimeChange(value: string | string[] | null | undefined): void {
     const time = timeFromIso(Array.isArray(value) ? value[0] : value);
     if (time) this.time.set(time);
@@ -140,16 +217,38 @@ export class CreatePage {
   selectVisibility(v: Visibility): void {
     this.visibilityTouched = true;
     this.visibility.set(v);
+    // Wechsel-Ziel darf nicht gleich der jetzigen Sichtbarkeit sein
+    if (this.visibilityAfter() === v) this.visibilityAfter.set(this.switchTargets()[0]);
+  }
+
+  setSwitchOn(on: boolean): void {
+    this.switchOn.set(on);
+    if (on && this.visibilityAfter() === this.visibility()) this.visibilityAfter.set(this.switchTargets()[0]);
   }
 
   changeParticipants(delta: number): void {
     this.minParticipants.update((n) => clampParticipants(n + delta));
+    // Limit nie unter der Mindestanzahl
+    if (this.maxParticipants() < this.minParticipants()) this.maxParticipants.set(this.minParticipants());
+  }
+
+  changeLimit(delta: number): void {
+    this.maxParticipants.update((n) => clampLimit(n + delta, this.minParticipants()));
   }
 
   onPicked(loc: PickedLocation): void {
     this.lat.set(loc.lat);
     this.lng.set(loc.lng);
     if (loc.name) this.placeName.set(loc.name);
+  }
+
+  delayLabel(min: number): string {
+    return min < 60 ? `in ${min} Min.` : `in ${min / 60} Std.`;
+  }
+
+  keepLabel(): string {
+    const at = this.existingSwitchAt();
+    return at ? `um ${formatTime(at)} (bisher)` : '';
   }
 
   async submit(): Promise<void> {
@@ -160,31 +259,54 @@ export class CreatePage {
     }
 
     const d = this.draft();
+    const delay = this.switchDelay();
+    const switchAt = !this.switchOn()
+      ? null
+      : delay === 'keep'
+        ? this.existingSwitchAt()
+        : switchTimeIn(delay);
+    const input = {
+      category: d.category!,
+      title: d.title,
+      startsAt: todayAt(d.time)!,
+      lat: d.lat!,
+      lng: d.lng!,
+      placeName: d.placeName,
+      minParticipants: d.minParticipants,
+      maxParticipants: d.maxParticipants,
+      visibility: d.visibility,
+      visibilityAfter: switchAt ? d.visibilityAfter : null,
+      visibilitySwitchAt: switchAt,
+    };
+
     this.busy.set(true);
     try {
-      const id = await this.data.createActivity({
-        category: d.category!,
-        title: d.title,
-        startsAt: todayAt(d.time)!,
-        lat: d.lat!,
-        lng: d.lng!,
-        placeName: d.placeName,
-        minParticipants: d.minParticipants,
-        visibility: d.visibility,
-      });
-      this.metrics.activityCreated();
-      await this.router.navigate(['/a', id], { replaceUrl: true });
+      const editId = this.id();
+      if (editId) {
+        await this.data.updateActivity(editId, input);
+        await this.toast('Änderungen gespeichert.');
+        await this.router.navigate(['/a', editId], { replaceUrl: true });
+      } else {
+        const id = await this.data.createActivity(input);
+        this.metrics.activityCreated();
+        await this.router.navigate(['/a', id], { replaceUrl: true });
+      }
     } catch (e) {
-      console.error('Erstellen fehlgeschlagen', e);
-      const toast = await this.toasts.create({
-        message: 'Speichern hat nicht geklappt. Prüfe die Internetverbindung.',
-        duration: 3000,
-        color: 'danger',
-        position: 'top',
-      });
-      await toast.present();
+      console.error('Speichern fehlgeschlagen', e);
+      const belowCount = String((e as { message?: string })?.message ?? '').includes('max_below_count');
+      await this.toast(
+        belowCount
+          ? 'Das Limit ist kleiner als die Zahl der Zugesagten.'
+          : 'Speichern hat nicht geklappt. Prüfe die Internetverbindung.',
+        'danger',
+      );
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private async toast(message: string, color?: string): Promise<void> {
+    const t = await this.toasts.create({ message, duration: 3000, color, position: 'top' });
+    await t.present();
   }
 }

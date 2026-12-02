@@ -66,7 +66,7 @@ ion-toolbar {
 .agenda {
   list-style: none;
   margin: 0;
-  padding: 4px 16px 32px;
+  padding: 0 16px 12px;
 }
 
 .center {
@@ -90,4 +90,94 @@ ion-content.map-mode::part(scroll) {
 
 ion-content.map-mode app-activity-map {
   height: 100%;
+}
+
+// Filter: Alle / Von Freunden / Mit Freunden / Öffentlich
+.filters {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 999px;
+  background: var(--sp-surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sp-navy);
+
+  &.active {
+    border-color: var(--sp-navy);
+    background: var(--sp-navy);
+    color: #fff;
+
+    .dot {
+      box-shadow: 0 0 0 2px #fff;
+    }
+  }
+}
+
+// Farbpunkt pro Gruppe (gleiche Farben wie die Pins auf der Karte)
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sp-navy);
+
+  &.grp-mine,
+  .grp-mine > & {
+    background: #fff;
+    border: 2.5px solid var(--sp-spark);
+  }
+}
+
+.grp-friends .dot,
+.dot.grp-friends {
+  background: var(--sp-navy);
+}
+
+.grp-with_friends .dot,
+.dot.grp-with_friends {
+  background: #5a78b0;
+}
+
+.grp-public .dot,
+.dot.grp-public {
+  background: #fff;
+  border: 2.5px solid var(--sp-navy);
+}
+
+// Abschnitt in der Liste
+.group + .group {
+  margin-top: 6px;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 16px 2px;
+  font-size: 18px;
+
+  .group-count {
+    font-family: var(--ion-font-family);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sp-muted);
+  }
 }
