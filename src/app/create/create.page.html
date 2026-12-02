@@ -53,29 +53,26 @@
     <!-- Zeit -->
     <section class="block" [class.has-error]="shownErrors().time">
       <h2>Wann? <span class="sub">heute</span></h2>
-      <div class="time-row">
-        <!-- Eigene Auswahl statt <input type="time">: immer 24 Stunden, nie AM/PM -->
-        <div class="time-picker">
-          <select aria-label="Stunde" (change)="setHour($any($event.target).value)">
-            @for (h of hours; track h) {
-              <option [value]="h" [selected]="h === timeParts().hour">{{ h }}</option>
-            }
-          </select>
-          <span class="colon" aria-hidden="true">:</span>
-          <select aria-label="Minute" (change)="setMinute($any($event.target).value)">
-            @for (m of minutes; track m) {
-              <option [value]="m" [selected]="m === timeParts().minute">{{ m }}</option>
-            }
-          </select>
-          <span class="uhr">Uhr</span>
-        </div>
-        <div class="chips">
-          @for (q of quickTimes(); track q.label) {
-            <button type="button" class="chip" [class.active]="time() === q.value" (click)="time.set(q.value)">
-              {{ q.label }}
-            </button>
-          }
-        </div>
+      <div class="chips">
+        @for (q of quickTimes(); track q.label) {
+          <button type="button" class="chip" [class.active]="time() === q.value" (click)="time.set(q.value)">
+            {{ q.label }}
+          </button>
+        }
+      </div>
+      <!-- Zeit-Rad: immer 24 Stunden (00–23), Minuten in 5er-Schritten, unabhängig von der Handy-Sprache -->
+      <div class="time-wheel">
+        <ion-datetime
+          presentation="time"
+          hourCycle="h23"
+          locale="de-CH"
+          minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
+          aria-label="Startzeit"
+          [preferWheel]="true"
+          [value]="timeIso()"
+          (ionChange)="onTimeChange($event.detail.value)"
+        />
+        <span class="uhr" aria-hidden="true">Uhr</span>
       </div>
       @if (shownErrors().time; as err) {
         <p class="error">{{ err }}</p>

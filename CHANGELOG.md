@@ -51,6 +51,9 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** In den Eingabefeldern bei Registrierung und Konto stehen Beispiele wie «z. B. lea_sg». Das verwirrt.
   **→ Anpassung:** Die Felder zeigen nur noch ihren Namen («Benutzername», «Anzeigename», «E-Mail», «Passwort», «Einladungscode»). Benutzernamen werden weiterhin klein gespeichert (Entscheid Team).
 
+- **Rückmeldung aus Test:** Die Zeitwahl (zwei Auswahlfelder) sieht nicht schön aus.
+  **→ Anpassung:** Zeit-Rad direkt im Formular (Ionic «ion-datetime»), fest im 24-Stunden-Format mit Minuten in 5er-Schritten, im neuen Design. Die Schnellwahl («in 30 Min.» usw.) steht darüber und stellt das Rad mit ein.
+
 - **Neues Logo vom Team → komplettes Redesign der App.**
   Ziel: professionell und eigenständig statt «KI-generiert».
   - Farben aus dem Logo: Nachtblau für Text und Struktur, Orange nur für das, was etwas auslöst (Plus, «Ich bin dabei», «Findet statt»).

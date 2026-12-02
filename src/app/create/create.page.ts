@@ -6,6 +6,7 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonDatetime,
   IonFooter,
   IonHeader,
   IonIcon,
@@ -26,12 +27,10 @@ import {
 } from '../core/logic/activity-draft';
 import {
   formatTime,
-  HOUR_OPTIONS,
+  isoForToday,
   isToday,
-  joinTime,
-  MINUTE_OPTIONS,
-  splitTime,
   suggestStart,
+  timeFromIso,
   todayAt,
 } from '../core/logic/time';
 import { defaultVisibility } from '../core/logic/visibility';
@@ -52,6 +51,7 @@ import { add, remove } from 'ionicons/icons';
     IonButtons,
     IonBackButton,
     IonContent,
+    IonDatetime,
     IonFooter,
     IonInput,
     IonButton,
@@ -120,17 +120,12 @@ export class CreatePage {
       .filter((q) => q.today);
   });
 
-  // Zeitwahl im 24-Stunden-Format
-  readonly hours = HOUR_OPTIONS;
-  readonly minutes = MINUTE_OPTIONS;
-  readonly timeParts = computed(() => splitTime(this.time()));
+  // Zeit-Rad: ion-datetime braucht ein Datum mit Uhrzeit («2026-12-02T18:30»)
+  readonly timeIso = computed(() => isoForToday(this.time()));
 
-  setHour(hour: string): void {
-    this.time.set(joinTime(hour, this.timeParts().minute));
-  }
-
-  setMinute(minute: string): void {
-    this.time.set(joinTime(this.timeParts().hour, minute));
+  onTimeChange(value: string | string[] | null | undefined): void {
+    const time = timeFromIso(Array.isArray(value) ? value[0] : value);
+    if (time) this.time.set(time);
   }
 
   selectCategory(c: Category): void {

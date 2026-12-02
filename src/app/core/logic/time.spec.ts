@@ -1,14 +1,13 @@
 import {
   formatTime,
-  HOUR_OPTIONS,
   isToday,
-  joinTime,
-  MINUTE_OPTIONS,
+  isoForToday,
   relativeShort,
   relativeStart,
   sortByStart,
   splitTime,
   suggestStart,
+  timeFromIso,
   todayAt,
 } from './time';
 
@@ -59,18 +58,19 @@ describe('Zeit', () => {
     expect(formatTime(suggestStart(late))).toBe('23:45');
   });
 
-  it('Zeitwahl im 24-Stunden-Format: 00 bis 23 Uhr, Minuten in 5er-Schritten', () => {
-    expect(HOUR_OPTIONS[0]).toBe('00');
-    expect(HOUR_OPTIONS[23]).toBe('23');
-    expect(HOUR_OPTIONS.length).toBe(24);
-    expect(MINUTE_OPTIONS).toEqual(['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
+  it('zerlegt Uhrzeiten (Minuten auf 5 abgerundet)', () => {
+    expect(splitTime('18:30')).toEqual({ hour: '18', minute: '30' });
+    expect(splitTime('07:33')).toEqual({ hour: '07', minute: '30' });
   });
 
-  it('zerlegt und setzt Uhrzeiten zusammen', () => {
-    expect(splitTime('18:30')).toEqual({ hour: '18', minute: '30' });
-    expect(splitTime('07:33')).toEqual({ hour: '07', minute: '30' }); // abgerundet auf 5
-    expect(joinTime('8', '5')).toBe('08:05');
-    expect(joinTime('23', '55')).toBe('23:55');
+  it('übersetzt zwischen Uhrzeit und Zeit-Rad', () => {
+    const now = new Date('2026-12-02T09:00:00Z');
+    expect(isoForToday('18:30', now)).toBe('2026-12-02T18:30');
+    expect(isoForToday('7:05', now)).toBe('2026-12-02T07:05');
+    expect(timeFromIso('2026-12-02T18:30:00')).toBe('18:30');
+    expect(timeFromIso('2026-12-02T08:05')).toBe('08:05');
+    expect(timeFromIso(null)).toBeNull();
+    expect(timeFromIso('kaputt')).toBeNull();
   });
 
   it('kurze Zeitangabe für die Zeitachse', () => {
