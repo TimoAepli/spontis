@@ -1,4 +1,5 @@
 import { FriendRequestResult } from '../logic/friends';
+import { effectiveVisibility } from '../logic/visibility';
 import { Activity, Friend, Participant } from '../models';
 import { DataSource, NewActivity } from './data-source';
 import { buildDemoSeed, DEMO_JOIN_ORDER, DEMO_ME, DEMO_PEOPLE, DemoActivity } from './demo-seed';
@@ -79,7 +80,10 @@ export class DemoDataSource extends DataSource {
       lng: input.lng,
       placeName: input.placeName.trim(),
       minParticipants: input.minParticipants,
+      maxParticipants: input.maxParticipants,
       visibility: input.visibility,
+      visibilityAfter: input.visibilityAfter,
+      visibilitySwitchAt: input.visibilitySwitchAt,
       isSponsored: false,
       participants: [{ userId: DEMO_ME.id, firstName: DEMO_ME.first_name, joinedAt: new Date() }],
     });
@@ -88,10 +92,37 @@ export class DemoDataSource extends DataSource {
     return id;
   }
 
+  async updateActivity(id: string, input: NewActivity): Promise<void> {
+    await this.delay();
+    const a = this.find(id);
+    if (!a || a.creatorId !== DEMO_ME.id) throw new Error('Nur eigene Aktivitäten');
+    if (input.maxParticipants !== null && input.maxParticipants < a.participants.length) {
+      throw new Error('max_below_count');
+    }
+    Object.assign(a, {
+      category: input.category,
+      title: input.title.trim(),
+      startsAt: input.startsAt,
+      lat: input.lat,
+      lng: input.lng,
+      placeName: input.placeName.trim(),
+      minParticipants: input.minParticipants,
+      maxParticipants: input.maxParticipants,
+      visibility: input.visibility,
+      visibilityAfter: input.visibilityAfter,
+      visibilitySwitchAt: input.visibilitySwitchAt,
+    });
+    this.emit(id);
+    this.fillUntilHappening(id);
+  }
+
   async join(activityId: string): Promise<void> {
     await this.delay();
     const a = this.find(activityId);
     if (!a || a.participants.some((p) => p.userId === DEMO_ME.id)) return;
+    if (a.maxParticipants !== null && a.participants.length >= a.maxParticipants) {
+      throw new Error('Ausgebucht');
+    }
     a.participants.push({ userId: DEMO_ME.id, firstName: DEMO_ME.first_name, joinedAt: new Date() });
     this.emit(activityId);
     this.fillUntilHappening(activityId);
@@ -180,10 +211,16 @@ export class DemoDataSource extends DataSource {
 
   private toActivity(a: DemoActivity): Activity {
     const { participants, ...rest } = a;
+    const friendIds = new Set(this.friends.filter((f) => f.status === 'accepted').map((f) => f.userId));
     return {
       ...rest,
+      visibilityNow: effectiveVisibility(a.visibility, a.visibilityAfter, a.visibilitySwitchAt),
       participantCount: participants.length,
       isJoined: participants.some((p) => p.userId === DEMO_ME.id),
+      creatorIsFriend: friendIds.has(a.creatorId),
+      friendNames: participants
+        .filter((p) => p.userId !== DEMO_ME.id && p.userId !== a.creatorId && friendIds.has(p.userId))
+        .map((p) => p.firstName),
     };
   }
 
@@ -202,6 +239,7 @@ export class DemoDataSource extends DataSource {
         this.timers.delete(timer);
         const a = this.find(activityId);
         if (!a || a.participants.length >= a.minParticipants) return;
+        if (a.maxParticipants !== null && a.participants.length >= a.maxParticipants) return;
         const next = DEMO_JOIN_ORDER.map((k) => DEMO_PEOPLE[k]).find(
           (p) => !a.participants.some((x) => x.userId === p.id),
         );

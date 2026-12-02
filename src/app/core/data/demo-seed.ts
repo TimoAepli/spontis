@@ -43,7 +43,10 @@ export interface DemoActivity {
   lng: number;
   placeName: string;
   minParticipants: number;
+  maxParticipants: number | null;
   visibility: Visibility;
+  visibilityAfter: Visibility | null;
+  visibilitySwitchAt: Date | null;
   isSponsored: boolean;
   participants: Participant[];
 }
@@ -76,6 +79,7 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     min: number,
     visibility: Visibility,
     others: PersonKey[],
+    extra: { max?: number; after?: Visibility; switchInMin?: number } = {},
   ): DemoActivity => ({
     id: `demo-${id}`,
     creatorId: DEMO_PEOPLE[creator].id,
@@ -88,26 +92,33 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     lng: place.lng,
     placeName: place.name,
     minParticipants: min,
+    maxParticipants: extra.max ?? null,
     visibility,
+    visibilityAfter: extra.after ?? null,
+    visibilitySwitchAt: extra.after ? inMinutes(now, extra.switchInMin ?? 60) : null,
     isSponsored: false,
     participants: [creator, ...others].map((k) => person(k, earlier)),
   });
 
+  // Gruppen für die Vorführung:
+  //   Von Freunden: Thai (Luca), Volleyball (Jonas), Feierabendbier (Sara), Spieleabend (Mia)
+  //   Mit Freunden: Bouldern (Timo, Sara macht mit), Open Stage (Elena, Nina macht mit)
+  //   Öffentlich:   Joggen (Noah)
   const activities: DemoActivity[] = [
     make('thai', 'luca', 'essen', 'Zmittag Thai am Marktplatz', 25,
-      { name: 'Marktplatz', lat: 47.4245, lng: 9.3767 }, 2, 'friends', ['sara']),
+      { name: 'Marktplatz', lat: 47.4245, lng: 9.3767 }, 2, 'friends', ['sara'], { max: 4 }),
     make('joggen', 'noah', 'sport', 'Joggen um die Drei Weieren', 45,
-      { name: 'Drei Weieren', lat: 47.4166, lng: 9.3845 }, 2, 'nearby', []),
+      { name: 'Drei Weieren', lat: 47.4166, lng: 9.3845 }, 2, 'public', []),
     make('volleyball', 'jonas', 'sport', 'Volleyball auf der Kreuzbleiche', 75,
-      { name: 'Kreuzbleiche', lat: 47.4262, lng: 9.3611 }, 6, 'nearby', ['sara', 'luca', 'nina']),
+      { name: 'Kreuzbleiche', lat: 47.4262, lng: 9.3611 }, 6, 'public', ['sara', 'luca', 'nina'], { max: 8 }),
     make('bier', 'sara', 'ausgang', 'Feierabendbier im Klosterviertel', 120,
-      { name: 'Gallusplatz', lat: 47.4233, lng: 9.3766 }, 3, 'friends', ['nina']),
+      { name: 'Gallusplatz', lat: 47.4233, lng: 9.3766 }, 3, 'friends', ['nina'], { after: 'public', switchInMin: 60 }),
     make('bouldern', 'timo', 'sport', 'Bouldern – wer kommt mit?', 180,
-      { name: 'Boulderhalle Kreuzbleiche', lat: 47.4212, lng: 9.3555 }, 3, 'nearby', ['lara']),
+      { name: 'Boulderhalle Kreuzbleiche', lat: 47.4212, lng: 9.3555 }, 3, 'public', ['lara', 'sara'], { max: 6 }),
     make('openstage', 'elena', 'kultur', 'Open Stage im Palace', 240,
-      { name: 'Palace, Blumenbergplatz', lat: 47.4252, lng: 9.372 }, 4, 'nearby', []),
+      { name: 'Palace, Blumenbergplatz', lat: 47.4252, lng: 9.372 }, 4, 'friends_of_friends', ['nina']),
     make('spiele', 'mia', 'anderes', 'Spieleabend mit Pizza', 300,
-      { name: 'Linsebühl', lat: 47.4271, lng: 9.3843 }, 4, 'friends', ['jonas']),
+      { name: 'Linsebühl', lat: 47.4271, lng: 9.3843 }, 4, 'friends', ['jonas'], { max: 6 }),
   ];
 
   const friend = (key: PersonKey, status: Friend['status'], direction: Friend['direction']): Friend => ({

@@ -1,4 +1,4 @@
-import { ActivityDraft, clampParticipants, validateDraft } from './activity-draft';
+import { ActivityDraft, clampLimit, clampParticipants, validateDraft } from './activity-draft';
 
 describe('Erstellen-Formular', () => {
   const now = new Date('2026-11-25T16:00:00Z'); // 17:00 Zürich
@@ -10,7 +10,9 @@ describe('Erstellen-Formular', () => {
     lng: 9.37,
     placeName: 'Kreuzbleiche',
     minParticipants: 4,
-    visibility: 'nearby',
+    maxParticipants: null,
+    visibility: 'public',
+    visibilityAfter: null,
   };
 
   it('akzeptiert ein vollständiges Formular', () => {
@@ -45,5 +47,30 @@ describe('Erstellen-Formular', () => {
 
   it('Titel höchstens 60 Zeichen', () => {
     expect(validateDraft({ ...valid, title: 'x'.repeat(61) }, now).title).toBe('Höchstens 60 Zeichen.');
+  });
+
+  it('Personenlimit: mindestens die Mindestanzahl, höchstens 50', () => {
+    expect(validateDraft({ ...valid, maxParticipants: 8 }, now)).toEqual({});
+    expect(validateDraft({ ...valid, maxParticipants: 3 }, now).maxParticipants).toBe(
+      'Das Limit muss mindestens so gross sein wie die Mindestanzahl.',
+    );
+    expect(validateDraft({ ...valid, maxParticipants: 51 }, now).maxParticipants).toBe('Höchstens 50 Personen.');
+    expect(clampLimit(1, 4)).toBe(4);
+    expect(clampLimit(70, 4)).toBe(50);
+  });
+
+  it('Bearbeiten: Limit nicht unter die Zahl der Zugesagten', () => {
+    expect(validateDraft({ ...valid, maxParticipants: 5 }, { now, currentCount: 6 }).maxParticipants).toBe(
+      'Es sind schon 6 Personen dabei.',
+    );
+  });
+
+  it('Bearbeiten: unveränderte Startzeit ist erlaubt, auch wenn sie vorbei ist', () => {
+    expect(validateDraft({ ...valid, time: '16:30' }, { now, originalTime: '16:30' }).time).toBeUndefined();
+  });
+
+  it('Wechsel nur auf eine andere Sichtbarkeit', () => {
+    expect(validateDraft({ ...valid, visibility: 'friends', visibilityAfter: 'public' }, now)).toEqual({});
+    expect(validateDraft({ ...valid, visibility: 'public', visibilityAfter: 'public' }, now).switch).toBeDefined();
   });
 });

@@ -1,4 +1,4 @@
-import { missingHint, participation } from './participation';
+import { missingHint, participation, spotsHint } from './participation';
 
 describe('Zusagezähler', () => {
   it('zeigt den Stand als «x/y dabei»', () => {
@@ -33,6 +33,21 @@ describe('Zusagezähler', () => {
     expect(p.isHappening).toBe(false);
     expect(missingHint(p)).toBe('Noch 1 Person, dann findet es statt');
     expect(missingHint(participation(1, 5))).toBe('Noch 4 Personen, dann findet es statt');
+  });
+
+  it('Personenlimit: freie Plätze und «Ausgebucht»', () => {
+    expect(spotsHint(participation(3, 2, 6))).toBe('noch 3 Plätze');
+    expect(spotsHint(participation(5, 2, 6))).toBe('noch 1 Platz');
+    const full = participation(6, 2, 6);
+    expect(full.isFull).toBe(true);
+    expect(spotsHint(full)).toBe('Ausgebucht');
+  });
+
+  it('ohne Limit nie ausgebucht', () => {
+    const p = participation(40, 2);
+    expect(p.isFull).toBe(false);
+    expect(p.spotsLeft).toBeNull();
+    expect(spotsHint(p)).toBe('');
   });
 
   it('ist robust gegen ungültige Werte', () => {

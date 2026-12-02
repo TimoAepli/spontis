@@ -27,7 +27,7 @@ describe('Demo-Modus: Beispieldaten', () => {
     expect(seed.activities.length).toBeGreaterThanOrEqual(6);
     expect(states.some((p) => p.isHappening)).toBe(true); // mind. eine «Findet statt»
     expect(states.some((p) => p.missing === 1)).toBe(true); // mind. eine, wo noch 1 fehlt
-    expect(new Set(seed.activities.map((a) => a.visibility)).size).toBe(2);
+    expect(new Set(seed.activities.map((a) => a.visibility)).size).toBe(3); // alle drei Sichtbarkeiten
     expect(new Set(seed.activities.map((a) => a.category)).size).toBe(5);
   });
 
@@ -61,7 +61,10 @@ describe('Demo-Modus: simulierte Zusagen', () => {
       lng: 9.37,
       placeName: 'Drei Weieren',
       minParticipants: 3,
-      visibility: 'nearby',
+      maxParticipants: null,
+      visibility: 'public',
+      visibilityAfter: null,
+      visibilitySwitchAt: null,
     });
 
     let a = (await demo.getActivity(id))!;
@@ -108,5 +111,52 @@ describe('Demo-Modus: simulierte Zusagen', () => {
     await demo.acceptFriend(pending.userId);
     expect((await demo.listFriends()).every((f) => f.status === 'accepted')).toBe(true);
     expect(await demo.requestFriend(DEMO_ME.invite_code)).toBe('self');
+  });
+
+  it('Personenlimit: volle Aktivität lässt niemanden mehr beitreten', async () => {
+    const id = await demo.createActivity({
+      category: 'essen',
+      title: 'Pizza',
+      startsAt: new Date(Date.now() + 3600e3),
+      lat: 47.42,
+      lng: 9.37,
+      placeName: 'Marktplatz',
+      minParticipants: 2,
+      maxParticipants: 2,
+      visibility: 'friends',
+      visibilityAfter: null,
+      visibilitySwitchAt: null,
+    });
+    vi.advanceTimersByTime(4000); // 1 simulierte Zusage → 2/2, voll
+    const a = (await demo.getActivity(id))!;
+    expect(a.participantCount).toBe(2);
+    vi.advanceTimersByTime(20000);
+    expect((await demo.getActivity(id))!.participantCount).toBe(2); // nicht mehr
+  });
+
+  it('Bearbeiten ändert die eigene Aktivität', async () => {
+    const id = await demo.createActivity({
+      category: 'sport', title: 'Alt', startsAt: new Date(Date.now() + 3600e3), lat: 47.42, lng: 9.37,
+      placeName: 'Ort', minParticipants: 2, maxParticipants: null, visibility: 'friends',
+      visibilityAfter: null, visibilitySwitchAt: null,
+    });
+    await demo.updateActivity(id, {
+      category: 'sport', title: 'Neu', startsAt: new Date(Date.now() + 7200e3), lat: 47.42, lng: 9.37,
+      placeName: 'Ort', minParticipants: 2, maxParticipants: 6, visibility: 'friends',
+      visibilityAfter: 'public', visibilitySwitchAt: new Date(Date.now() + 1800e3),
+    });
+    const a = (await demo.getActivity(id))!;
+    expect(a.title).toBe('Neu');
+    expect(a.maxParticipants).toBe(6);
+    expect(a.visibilityNow).toBe('friends');
+    await expect(demo.updateActivity('demo-thai', { ...a, title: 'x', visibilityAfter: null, visibilitySwitchAt: null })).rejects.toThrow();
+  });
+
+  it('Gruppen-Daten: Freunde als Ersteller und mitmachende Freunde', async () => {
+    const list = await demo.listToday();
+    const bouldern = list.find((a) => a.id === 'demo-bouldern')!;
+    expect(bouldern.creatorIsFriend).toBe(false);
+    expect(bouldern.friendNames).toEqual(['Sara']);
+    expect(list.find((a) => a.id === 'demo-thai')!.creatorIsFriend).toBe(true);
   });
 });

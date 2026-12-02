@@ -1,39 +1,53 @@
 import { ST_GALLEN, distanceKm, formatDistance } from './geo';
-import { canSee, defaultVisibility, isInDiscoverRange } from './visibility';
+import { canSee, defaultVisibility, effectiveVisibility, switchTimeIn, visibilityDescription } from './visibility';
 
 describe('Sichtbarkeit', () => {
-  it('Standard: Sport = «Alle in der Nähe», sonst «Nur Freunde»', () => {
-    expect(defaultVisibility('sport')).toBe('nearby');
+  it('Standard: Sport = «Öffentlich», sonst «Nur Freunde»', () => {
+    expect(defaultVisibility('sport')).toBe('public');
     expect(defaultVisibility('ausgang')).toBe('friends');
     expect(defaultVisibility('essen')).toBe('friends');
     expect(defaultVisibility('kultur')).toBe('friends');
     expect(defaultVisibility('anderes')).toBe('friends');
   });
 
-  const friends = new Set(['ben']);
-  const onlyFriends = { creatorId: 'anna', visibility: 'friends' as const };
-  const nearby = { creatorId: 'anna', visibility: 'nearby' as const };
+  const anna = (visibility: 'friends' | 'friends_of_friends' | 'public') => ({ creatorId: 'anna', visibility });
 
   it('«Nur Freunde»: Ersteller und Freunde sehen sie, andere nicht', () => {
-    expect(canSee(onlyFriends, 'anna', new Set())).toBe(true);
-    expect(canSee(onlyFriends, 'ben', new Set(['anna']))).toBe(true);
-    expect(canSee(onlyFriends, 'cem', friends)).toBe(false);
+    expect(canSee(anna('friends'), 'anna', new Set())).toBe(true);
+    expect(canSee(anna('friends'), 'ben', new Set(['anna']))).toBe(true);
+    expect(canSee(anna('friends'), 'eva', new Set(), new Set(['anna']))).toBe(false);
   });
 
-  it('«Alle in der Nähe»: alle sehen sie', () => {
-    expect(canSee(nearby, 'cem', new Set())).toBe(true);
+  it('«Freunde von Freunden»: auch Freunde der Freunde', () => {
+    expect(canSee(anna('friends_of_friends'), 'ben', new Set(['anna']))).toBe(true);
+    expect(canSee(anna('friends_of_friends'), 'eva', new Set(), new Set(['anna']))).toBe(true);
+    expect(canSee(anna('friends_of_friends'), 'dora', new Set(), new Set())).toBe(false);
   });
 
-  it('«Alle in der Nähe» nur im Umkreis von 15 km', () => {
-    const rorschach = { lat: 47.478, lng: 9.49, visibility: 'nearby' as const }; // ca. 10 km
-    const zuerich = { lat: 47.3769, lng: 8.5417, visibility: 'nearby' as const }; // ca. 63 km
-    expect(isInDiscoverRange(rorschach, ST_GALLEN)).toBe(true);
-    expect(isInDiscoverRange(zuerich, ST_GALLEN)).toBe(false);
+  it('«Öffentlich»: alle sehen sie', () => {
+    expect(canSee(anna('public'), 'dora', new Set())).toBe(true);
+  });
+});
+
+describe('Geplanter Wechsel der Sichtbarkeit', () => {
+  const now = new Date('2026-12-02T16:00:00Z'); // 17:00 Zürich
+  const later = new Date('2026-12-02T17:30:00Z'); // 18:30 Zürich
+
+  it('gilt erst ab der gewählten Zeit', () => {
+    expect(effectiveVisibility('friends', 'public', later, now)).toBe('friends');
+    expect(effectiveVisibility('friends', 'public', later, later)).toBe('public');
+    expect(effectiveVisibility('friends', null, null, now)).toBe('friends');
   });
 
-  it('«Nur Freunde» erscheint unabhängig von der Distanz', () => {
-    const weitWeg = { lat: 47.3769, lng: 8.5417, visibility: 'friends' as const };
-    expect(isInDiscoverRange(weitWeg, ST_GALLEN)).toBe(true);
+  it('beschreibt den Wechsel verständlich', () => {
+    expect(visibilityDescription('friends', 'public', later, now)).toBe('Nur Freunde, ab 18:30 öffentlich');
+    expect(visibilityDescription('friends', 'public', later, later)).toBe('Öffentlich');
+    expect(visibilityDescription('friends_of_friends', null, null, now)).toBe('Freunde von Freunden');
+  });
+
+  it('Wechselzeit: jetzt + Minuten, auf 5 Min. aufgerundet', () => {
+    const t = switchTimeIn(60, new Date('2026-12-02T16:02:00Z'));
+    expect(t.toISOString()).toBe('2026-12-02T17:05:00.000Z');
   });
 });
 

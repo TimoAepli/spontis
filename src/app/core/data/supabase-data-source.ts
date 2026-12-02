@@ -17,10 +17,16 @@ interface FeedRow {
   lng: number;
   place_name: string;
   min_participants: number;
+  max_participants: number | null;
   visibility: Visibility;
+  visibility_after: Visibility | null;
+  visibility_switch_at: string | null;
+  visibility_now: Visibility;
   is_sponsored: boolean;
   participant_count: number;
   is_joined: boolean;
+  creator_is_friend: boolean | null;
+  friend_names: string[] | null;
 }
 
 export function toActivity(row: FeedRow): Activity {
@@ -36,10 +42,33 @@ export function toActivity(row: FeedRow): Activity {
     lng: row.lng,
     placeName: row.place_name,
     minParticipants: row.min_participants,
+    maxParticipants: row.max_participants,
     visibility: row.visibility,
+    visibilityAfter: row.visibility_after,
+    visibilitySwitchAt: row.visibility_switch_at ? new Date(row.visibility_switch_at) : null,
+    visibilityNow: row.visibility_now ?? row.visibility,
     isSponsored: row.is_sponsored,
     participantCount: row.participant_count,
     isJoined: row.is_joined,
+    creatorIsFriend: row.creator_is_friend ?? false,
+    friendNames: row.friend_names ?? [],
+  };
+}
+
+/** Spalten der Tabelle activities für Erstellen und Bearbeiten. */
+function toRow(input: NewActivity) {
+  return {
+    category: input.category,
+    title: input.title.trim(),
+    starts_at: input.startsAt.toISOString(),
+    lat: input.lat,
+    lng: input.lng,
+    place_name: input.placeName.trim(),
+    min_participants: input.minParticipants,
+    max_participants: input.maxParticipants,
+    visibility: input.visibility,
+    visibility_after: input.visibilityAfter,
+    visibility_switch_at: input.visibilitySwitchAt?.toISOString() ?? null,
   };
 }
 
@@ -81,22 +110,15 @@ export class SupabaseDataSource extends DataSource {
   }
 
   async createActivity(input: NewActivity): Promise<string> {
-    const { data, error } = await supabase
-      .from('activities')
-      .insert({
-        category: input.category,
-        title: input.title.trim(),
-        starts_at: input.startsAt.toISOString(),
-        lat: input.lat,
-        lng: input.lng,
-        place_name: input.placeName.trim(),
-        min_participants: input.minParticipants,
-        visibility: input.visibility,
-      })
-      .select('id')
-      .single();
+    const { data, error } = await supabase.from('activities').insert(toRow(input)).select('id').single();
     if (error) throw error;
     return data.id as string;
+  }
+
+  async updateActivity(id: string, input: NewActivity): Promise<void> {
+    const { data, error } = await supabase.from('activities').update(toRow(input)).eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('Nicht gespeichert (keine Berechtigung?)');
   }
 
   async join(activityId: string): Promise<void> {

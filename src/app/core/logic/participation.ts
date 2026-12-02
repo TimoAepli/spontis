@@ -13,12 +13,19 @@ export interface Participation {
   missing: number;
   /** Text für die Anzeige, z. B. «2/4 dabei». */
   label: string;
+  /** Personenlimit (null = ohne Limit) */
+  max: number | null;
+  /** Limit erreicht → niemand kann mehr beitreten */
+  isFull: boolean;
+  /** Freie Plätze bis zum Limit (null = ohne Limit) */
+  spotsLeft: number | null;
 }
 
-export function participation(count: number, min: number): Participation {
+export function participation(count: number, min: number, max: number | null = null): Participation {
   const safeCount = Math.max(0, Math.floor(count));
   const safeMin = Math.max(1, Math.floor(min));
   const isHappening = safeCount >= safeMin;
+  const spotsLeft = max === null ? null : Math.max(0, max - safeCount);
   return {
     count: safeCount,
     min: safeMin,
@@ -26,7 +33,17 @@ export function participation(count: number, min: number): Participation {
     isHappening,
     missing: Math.max(0, safeMin - safeCount),
     label: `${safeCount}/${safeMin} dabei`,
+    max,
+    isFull: spotsLeft === 0,
+    spotsLeft,
   };
+}
+
+/** «noch 2 Plätze», «noch 1 Platz», «Ausgebucht» – oder leer ohne Limit. */
+export function spotsHint(p: Participation): string {
+  if (p.spotsLeft === null) return '';
+  if (p.spotsLeft === 0) return 'Ausgebucht';
+  return p.spotsLeft === 1 ? 'noch 1 Platz' : `noch ${p.spotsLeft} Plätze`;
 }
 
 /** Kurzer Hinweis unter dem Balken, z. B. «Noch 2 Personen, dann findet es statt». */

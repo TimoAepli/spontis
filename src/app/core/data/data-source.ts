@@ -10,7 +10,12 @@ export interface NewActivity {
   lng: number;
   placeName: string;
   minParticipants: number;
+  /** Personenlimit; null = ohne Limit */
+  maxParticipants: number | null;
   visibility: Visibility;
+  /** Geplanter Wechsel (beide null = kein Wechsel) */
+  visibilityAfter: Visibility | null;
+  visibilitySwitchAt: Date | null;
 }
 
 /**
@@ -31,6 +36,10 @@ export abstract class DataSource {
   /** Erstellt eine Aktivität; der Ersteller ist automatisch dabei. Gibt die neue ID zurück. */
   abstract createActivity(input: NewActivity): Promise<string>;
 
+  /** Eigene Aktivität bearbeiten (nur Ersteller, prüft die Datenbank). */
+  abstract updateActivity(id: string, input: NewActivity): Promise<void>;
+
+  /** Beitreten; scheitert, wenn das Personenlimit erreicht ist. */
   abstract join(activityId: string): Promise<void>;
   abstract leave(activityId: string): Promise<void>;
   abstract deleteActivity(activityId: string): Promise<void>;

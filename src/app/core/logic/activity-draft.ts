@@ -1,7 +1,7 @@
 import { Category, Visibility } from '../models';
 import { todayAt } from './time';
 
-/** Eingaben im Erstellen-Formular. */
+/** Eingaben im Formular «Erstellen» bzw. «Bearbeiten». */
 export interface ActivityDraft {
   category: Category | null;
   title: string;
@@ -11,19 +11,35 @@ export interface ActivityDraft {
   lng: number | null;
   placeName: string;
   minParticipants: number;
+  /** Personenlimit; null = ohne Limit */
+  maxParticipants: number | null;
   visibility: Visibility;
+  /** Geplanter Wechsel: auf diese Sichtbarkeit … (null = kein Wechsel) */
+  visibilityAfter: Visibility | null;
 }
 
-export type DraftField = 'category' | 'title' | 'time' | 'place' | 'minParticipants';
+/** Zusätzliche Angaben beim Bearbeiten */
+export interface DraftContext {
+  now?: Date;
+  /** So viele sind schon dabei → Limit darf nicht darunter liegen */
+  currentCount?: number;
+  /** Ursprüngliche Startzeit: unverändert ist sie erlaubt, auch wenn sie schon vorbei ist */
+  originalTime?: string;
+}
+
+export type DraftField = 'category' | 'title' | 'time' | 'place' | 'minParticipants' | 'maxParticipants' | 'switch';
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
 export const MIN_PARTICIPANTS = 2;
 export const MAX_PARTICIPANTS = 10;
+/** Höchstes Personenlimit */
+export const MAX_LIMIT = 50;
 /** So viele Minuten darf die Startzeit in der Vergangenheit liegen («wir sind schon dort»). */
 export const PAST_TOLERANCE_MIN = 5;
 
 /** Prüft das Formular. Leeres Objekt = alles in Ordnung. */
-export function validateDraft(d: ActivityDraft, now: Date = new Date()): DraftErrors {
+export function validateDraft(d: ActivityDraft, ctx: DraftContext | Date = {}): DraftErrors {
+  const { now = new Date(), currentCount = 0, originalTime } = ctx instanceof Date ? { now: ctx } : ctx;
   const errors: DraftErrors = {};
 
   if (!d.category) errors.category = 'Wähle eine Kategorie.';
@@ -34,7 +50,7 @@ export function validateDraft(d: ActivityDraft, now: Date = new Date()): DraftEr
 
   const start = todayAt(d.time, now);
   if (!start) errors.time = 'Wähle eine Startzeit.';
-  else if (start.getTime() < now.getTime() - PAST_TOLERANCE_MIN * 60000) {
+  else if (d.time !== originalTime && start.getTime() < now.getTime() - PAST_TOLERANCE_MIN * 60000) {
     errors.time = 'Diese Zeit ist schon vorbei.';
   }
 
@@ -49,10 +65,29 @@ export function validateDraft(d: ActivityDraft, now: Date = new Date()): DraftEr
     errors.minParticipants = `Zwischen ${MIN_PARTICIPANTS} und ${MAX_PARTICIPANTS} Personen.`;
   }
 
+  if (d.maxParticipants !== null) {
+    if (d.maxParticipants < d.minParticipants) {
+      errors.maxParticipants = 'Das Limit muss mindestens so gross sein wie die Mindestanzahl.';
+    } else if (d.maxParticipants > MAX_LIMIT) {
+      errors.maxParticipants = `Höchstens ${MAX_LIMIT} Personen.`;
+    } else if (d.maxParticipants < currentCount) {
+      errors.maxParticipants = `Es sind schon ${currentCount} Personen dabei.`;
+    }
+  }
+
+  if (d.visibilityAfter !== null && d.visibilityAfter === d.visibility) {
+    errors.switch = 'Wähle eine andere Sichtbarkeit als die jetzige.';
+  }
+
   return errors;
 }
 
 /** Hält die Mindestanzahl im erlaubten Bereich (für die Plus-/Minus-Knöpfe). */
 export function clampParticipants(n: number): number {
   return Math.min(MAX_PARTICIPANTS, Math.max(MIN_PARTICIPANTS, Math.round(n)));
+}
+
+/** Hält das Limit zwischen Mindestanzahl und 50. */
+export function clampLimit(n: number, min: number): number {
+  return Math.min(MAX_LIMIT, Math.max(min, Math.round(n)));
 }

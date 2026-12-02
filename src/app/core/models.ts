@@ -8,7 +8,8 @@ export interface Profile {
 }
 
 export type Category = 'sport' | 'ausgang' | 'essen' | 'kultur' | 'anderes';
-export type Visibility = 'friends' | 'nearby';
+/** Sichtbarkeit: nur Freunde, Freunde und deren Freunde, oder für alle. */
+export type Visibility = 'friends' | 'friends_of_friends' | 'public';
 
 /** Aktivität, wie sie die App anzeigt (aus der View `activity_feed`). */
 export interface Activity {
@@ -23,10 +24,22 @@ export interface Activity {
   lng: number;
   placeName: string;
   minParticipants: number;
+  /** Personenlimit; null = ohne Limit */
+  maxParticipants: number | null;
+  /** Eingestellte Sichtbarkeit (vor einem geplanten Wechsel) */
   visibility: Visibility;
+  /** Geplanter Wechsel: ab visibilitySwitchAt gilt visibilityAfter */
+  visibilityAfter: Visibility | null;
+  visibilitySwitchAt: Date | null;
+  /** Sichtbarkeit, die gerade gilt (Wechsel berücksichtigt) */
+  visibilityNow: Visibility;
   isSponsored: boolean;
   participantCount: number;
   isJoined: boolean;
+  /** Ist die Person, die es erstellt hat, mit mir befreundet? */
+  creatorIsFriend: boolean;
+  /** Anzeigenamen meiner Freunde, die mitmachen (ohne mich und Ersteller) */
+  friendNames: string[];
 }
 
 /** Eine zugesagte Person. */
@@ -61,5 +74,19 @@ export const CATEGORIES: Record<Category, { label: string; icon: string; emoji: 
 
 export const VISIBILITY_LABELS: Record<Visibility, string> = {
   friends: 'Nur Freunde',
-  nearby: 'Alle in der Nähe',
+  friends_of_friends: 'Freunde von Freunden',
+  public: 'Öffentlich',
+};
+
+/** Erklärung zu jeder Sichtbarkeit (im Formular) */
+export const VISIBILITY_HINTS: Record<Visibility, string> = {
+  friends: 'Deine Freunde sehen es in «Entdecken».',
+  friends_of_friends: 'Deine Freunde und deren Freunde.',
+  public: 'Alle, die spontis nutzen.',
+};
+
+export const VISIBILITY_ICONS: Record<Visibility, string> = {
+  friends: 'people-outline',
+  friends_of_friends: 'git-network-outline',
+  public: 'globe-outline',
 };
