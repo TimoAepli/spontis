@@ -34,7 +34,10 @@ Plan und Zeitplan: `PLAN.md`. Änderungen mit Grund: `CHANGELOG.md`.
 ## Konventionen
 - Alle sichtbaren Texte auf Deutsch (Schweiz): «ss» statt «ß», Anführungszeichen « ».
 - Routen und Ordner auf Deutsch, wo der Nutzer sie sieht (`/tabs/entdecken`, `/neu`, `/a/:id`), Code-Bezeichner auf Englisch.
-- Farben nur über CSS-Variablen: `--ion-color-primary` (#0b6b5e), `--ion-color-warning` (#ffc832, «Findet statt»), `--sp-*`.
+- Design aus dem Logo (`public/brand/`): Nachtblau `#02225B` (`--sp-navy`, Ionic primary) für Text und Struktur, Funke-Orange `#FD5413` (`--sp-spark`, Ionic secondary/warning) **nur** für Plus-Knopf, «Ich bin dabei», «Aktivität erstellen» und «Findet statt». Farben nur über die Variablen in `src/theme/variables.scss`.
+- Schrift: Fredoka (`--sp-display`) für Titel, Uhrzeiten, Zahlen; Figtree für allen Text. Beide lokal über `@fontsource-variable`.
+- Keine Emojis in der Oberfläche: Kategorien und Symbole sind Ionicons (`CATEGORIES[…].icon`). Emojis nur im Teilen-Text für den Gruppenchat.
+- Zusagestand immer mit `<app-segments>`, «Findet statt» immer mit `<app-happening-badge>` (Strahlen aus dem Logo).
 - Touch-Ziele mindestens 48 px.
 - Ionic-Komponenten einzeln aus `@ionic/angular/standalone` importieren, Icons mit `addIcons()` registrieren.
 - Zustand mit Angular Signals; keine zusätzliche State-Library.

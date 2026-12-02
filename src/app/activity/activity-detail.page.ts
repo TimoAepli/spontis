@@ -17,7 +17,7 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { shareOutline } from 'ionicons/icons';
+import { openOutline, shareOutline } from 'ionicons/icons';
 import { AuthService } from '../core/auth.service';
 import { DataSource } from '../core/data/data-source';
 import { friendRequestMessage, shouldOfferFriendship } from '../core/logic/friends';
@@ -29,6 +29,8 @@ import { MetricsService } from '../core/metrics.service';
 import { Activity, CATEGORIES, Participant, VISIBILITY_LABELS } from '../core/models';
 import { appLink, ShareService } from '../core/share.service';
 import { StaticMapComponent } from './static-map.component';
+import { HappeningBadgeComponent } from '../shared/happening-badge.component';
+import { SegmentsComponent } from '../shared/segments.component';
 
 /**
  * Detailseite: Infos, Zusagezähler in Echtzeit, Anzeigenamen, Beitreten/Austreten.
@@ -52,6 +54,8 @@ import { StaticMapComponent } from './static-map.component';
     IonIcon,
     IonInput,
     StaticMapComponent,
+    SegmentsComponent,
+    HappeningBadgeComponent,
   ],
   templateUrl: './activity-detail.page.html',
   styleUrl: './activity-detail.page.scss',
@@ -107,9 +111,18 @@ export class ActivityDetailPage implements OnInit, OnDestroy {
     const a = this.activity();
     return a ? `${formatTime(a.startsAt)} · ${relativeStart(a.startsAt, this.now())}` : '';
   });
+  readonly startTime = computed(() => {
+    const a = this.activity();
+    return a ? formatTime(a.startsAt) : '';
+  });
+  readonly relative = computed(() => {
+    const a = this.activity();
+    return a ? relativeStart(a.startsAt, this.now()) : '';
+  });
   readonly visibilityLabel = computed(() => {
     const a = this.activity();
-    return a ? VISIBILITY_LABELS[a.visibility] : '';
+    if (!a) return '';
+    return a.visibility === 'friends' ? 'Nur Freunde (mit Link für alle)' : VISIBILITY_LABELS[a.visibility];
   });
   readonly mapsLink = computed(() => {
     const a = this.activity();
@@ -129,7 +142,7 @@ export class ActivityDetailPage implements OnInit, OnDestroy {
   private wasHappening: boolean | null = null;
 
   constructor() {
-    addIcons({ shareOutline });
+    addIcons({ shareOutline, openOutline });
     // «Findet statt» erreicht → kurze Animation
     effect(() => {
       const happening = this.progress()?.isHappening ?? null;

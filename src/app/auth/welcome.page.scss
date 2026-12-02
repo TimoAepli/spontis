@@ -1,38 +1,43 @@
+// Gilt für Registrieren (welcome) und Anmelden (login).
+ion-content {
+  --background: var(--sp-surface);
+}
+
 .welcome {
   max-width: 420px;
   margin: 0 auto;
-  padding-top: max(8vh, env(safe-area-inset-top));
+  padding-top: max(6vh, env(safe-area-inset-top));
 }
 
 .brand {
   text-align: center;
-  margin-bottom: 36px;
+  margin-bottom: 32px;
 
   .logo {
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 12px;
-    border-radius: 22px;
-    background: var(--ion-color-primary);
-    color: #fff;
-    font-size: 44px;
-    font-weight: 800;
-    line-height: 68px;
-    box-shadow: 0 8px 20px rgba(11, 107, 94, 0.3);
+    display: block;
+    width: 200px;
+    height: auto;
+    margin: 0 auto 18px;
+  }
+
+  .mark {
+    display: block;
+    width: 104px;
+    height: auto;
+    margin: 0 auto 14px;
   }
 
   h1 {
     margin: 0;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: var(--ion-color-primary);
+    font-size: 30px;
   }
 
   .claim {
-    margin: 8px 0 0;
+    max-width: 300px;
+    margin: 6px auto 0;
+    font-size: 17px;
+    line-height: 1.45;
     color: var(--sp-muted);
-    line-height: 1.4;
   }
 }
 
@@ -42,7 +47,7 @@
 
   .label {
     display: block;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 6px;
   }
 }
@@ -50,7 +55,7 @@
 .hint,
 .error {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 6px;
 }
 
@@ -60,30 +65,39 @@
 
 .error {
   color: var(--ion-color-danger);
+  font-weight: 600;
 }
 
 .server {
   margin: 0 0 16px;
-  font-size: 14px;
+}
+
+ion-button[type='submit'] {
+  margin-top: 8px;
+  font-size: 18px;
 }
 
 .privacy {
   margin-top: 16px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--sp-muted);
 
   a {
-    color: var(--ion-color-primary);
+    color: var(--sp-navy);
     font-weight: 700;
   }
 }
 
 .login-link {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .hint.warn {
   margin: 0 0 16px;
-  color: #8a5a00;
+  padding: 10px 12px;
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-spark-soft);
+  color: var(--sp-navy);
 }

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, input, viewChild } from '@angular/core';
 import * as L from 'leaflet';
+import { addBaseTiles } from '../core/map-tiles';
 
 /** Kleine, nicht verschiebbare Karte mit einem Punkt (Treffpunkt auf der Detailseite). */
 @Component({
@@ -14,7 +15,8 @@ export class StaticMapComponent implements AfterViewInit, OnDestroy {
   private readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('map');
   readonly lat = input.required<number>();
   readonly lng = input.required<number>();
-  readonly emoji = input('📍');
+  /** Ionicons-Name der Kategorie */
+  readonly icon = input('location-outline');
 
   private map?: L.Map;
   private resizeObserver?: ResizeObserver;
@@ -33,13 +35,10 @@ export class StaticMapComponent implements AfterViewInit, OnDestroy {
       boxZoom: false,
       keyboard: false,
     });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(this.map);
+    addBaseTiles(this.map);
     L.marker(center, {
       interactive: false,
-      icon: L.divIcon({ className: '', html: `<div class="sp-static-pin">${this.emoji()}</div>`, iconSize: [0, 0] }),
+      icon: L.divIcon({ className: '', html: `<div class="sp-static-pin"><ion-icon name="${this.icon()}"></ion-icon></div>`, iconSize: [0, 0] }),
     }).addTo(this.map);
 
     this.resizeObserver = new ResizeObserver(() => {

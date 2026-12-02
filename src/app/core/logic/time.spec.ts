@@ -4,6 +4,7 @@ import {
   isToday,
   joinTime,
   MINUTE_OPTIONS,
+  relativeShort,
   relativeStart,
   sortByStart,
   splitTime,
@@ -70,6 +71,15 @@ describe('Zeit', () => {
     expect(splitTime('07:33')).toEqual({ hour: '07', minute: '30' }); // abgerundet auf 5
     expect(joinTime('8', '5')).toBe('08:05');
     expect(joinTime('23', '55')).toBe('23:55');
+  });
+
+  it('kurze Zeitangabe für die Zeitachse', () => {
+    const now = new Date('2026-11-25T17:00:00Z');
+    const plus = (min: number) => new Date(now.getTime() + min * 60000);
+    expect(relativeShort(plus(1), now)).toBe('jetzt');
+    expect(relativeShort(plus(27), now)).toBe('in 27 Min.');
+    expect(relativeShort(plus(77), now)).toBe('in 1 Std.');
+    expect(relativeShort(plus(-30), now)).toBe('läuft');
   });
 
   it('sortiert nach Startzeit', () => {

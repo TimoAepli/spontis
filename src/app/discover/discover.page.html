@@ -1,15 +1,26 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <div class="head">
-      <h1>Heute</h1>
-      <ion-segment [value]="view()" (ionChange)="setView($event.detail.value)">
-        <ion-segment-button value="liste">
-          <ion-label>Liste</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="karte">
-          <ion-label>Karte</ion-label>
-        </ion-segment-button>
-      </ion-segment>
+      <div class="brand-row">
+        <img class="wordmark" src="brand/wordmark.svg" alt="spontis" width="110" height="33" />
+        @if (demo) {
+          <span class="demo-badge">Demo mit Beispieldaten</span>
+        }
+      </div>
+      <div class="title-row">
+        <div>
+          <h1>Heute</h1>
+          <p class="date">{{ todayLabel }}</p>
+        </div>
+        <ion-segment [value]="view()" (ionChange)="setView($event.detail.value)">
+          <ion-segment-button value="liste">
+            <ion-label>Liste</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="karte">
+            <ion-label>Karte</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -32,14 +43,15 @@
     <app-activity-map [activities]="activities()" />
   } @else if (activities().length === 0) {
     <div class="sp-empty">
-      <p class="sp-empty-title">Heute ist noch nichts los.</p>
-      <p>Starte etwas mit dem Plus-Knopf.</p>
+      <img class="empty-mark" src="brand/mark.svg" alt="" width="96" height="71" />
+      <p class="sp-empty-title">Heute ist noch nichts los</p>
+      <p>Starte etwas mit dem Plus-Knopf. Deine Freunde sehen es sofort.</p>
     </div>
   } @else {
-    <ul class="list">
+    <ol class="agenda" aria-label="Aktivitäten von heute, nach Startzeit">
       @for (a of activities(); track a.id) {
         <li><app-activity-card [activity]="a" [now]="now()" /></li>
       }
-    </ul>
+    </ol>
   }
 </ion-content>

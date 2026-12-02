@@ -103,7 +103,7 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     make('bier', 'sara', 'ausgang', 'Feierabendbier im Klosterviertel', 120,
       { name: 'Gallusplatz', lat: 47.4233, lng: 9.3766 }, 3, 'friends', ['nina']),
     make('bouldern', 'timo', 'sport', 'Bouldern – wer kommt mit?', 180,
-      { name: 'Kletterhalle St. Gallen', lat: 47.4136, lng: 9.327 }, 3, 'nearby', ['lara']),
+      { name: 'Boulderhalle Kreuzbleiche', lat: 47.4212, lng: 9.3555 }, 3, 'nearby', ['lara']),
     make('openstage', 'elena', 'kultur', 'Open Stage im Palace', 240,
       { name: 'Palace, Blumenbergplatz', lat: 47.4252, lng: 9.372 }, 4, 'nearby', []),
     make('spiele', 'mia', 'anderes', 'Spieleabend mit Pizza', 300,

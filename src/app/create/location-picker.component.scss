@@ -6,8 +6,12 @@
   position: relative;
 
   ion-searchbar {
-    --background: var(--sp-surface);
-    --border-radius: 12px;
+    --background: var(--sp-sunken);
+    --color: var(--sp-navy);
+    --placeholder-color: var(--sp-muted);
+    --placeholder-opacity: 1;
+    --icon-color: var(--sp-muted);
+    --border-radius: var(--sp-radius);
     --box-shadow: none;
     padding: 0 0 8px;
     min-height: 48px;
@@ -33,8 +37,8 @@
   list-style: none;
   background: #fff;
   border: 1px solid var(--sp-line);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: var(--sp-radius);
+  box-shadow: 0 8px 24px rgba(2, 34, 91, 0.14);
 
   button {
     display: block;
@@ -48,7 +52,7 @@
     color: inherit;
 
     &:active {
-      background: var(--sp-surface);
+      background: var(--sp-sunken);
     }
 
     strong {
@@ -72,7 +76,7 @@
 .map-wrap {
   position: relative;
   height: 220px;
-  border-radius: var(--sp-radius);
+  border-radius: var(--sp-radius-lg);
   overflow: hidden;
   border: 1px solid var(--sp-line);
 }
@@ -90,7 +94,7 @@
   transform: translateX(-50%);
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(29, 29, 27, 0.75);
+  background: rgba(2, 34, 91, 0.85);
   color: #fff;
   font-size: 13px;
   white-space: nowrap;
@@ -99,8 +103,9 @@
 
 ::ng-deep .sp-pick {
   position: absolute;
-  font-size: 34px;
+  font-size: 40px;
   line-height: 1;
+  color: var(--sp-spark);
   transform: translate(-50%, -92%);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 2px 2px rgba(2, 34, 91, 0.35));
 }

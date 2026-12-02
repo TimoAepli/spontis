@@ -51,6 +51,15 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** In den Eingabefeldern bei Registrierung und Konto stehen Beispiele wie «z. B. lea_sg». Das verwirrt.
   **→ Anpassung:** Die Felder zeigen nur noch ihren Namen («Benutzername», «Anzeigename», «E-Mail», «Passwort», «Einladungscode»). Benutzernamen werden weiterhin klein gespeichert (Entscheid Team).
 
+- **Neues Logo vom Team → komplettes Redesign der App.**
+  Ziel: professionell und eigenständig statt «KI-generiert».
+  - Farben aus dem Logo: Nachtblau für Text und Struktur, Orange nur für das, was etwas auslöst (Plus, «Ich bin dabei», «Findet statt»).
+  - Schriften: Fredoka (rund wie der Logo-Schriftzug) für Titel und Zahlen, Figtree für Text.
+  - Logo auf Registrieren und Anmelden, Schriftzug im Kopf von «Entdecken», neue App-Icons aus dem Bildzeichen.
+  - «Entdecken» als Tagesprogramm: Uhrzeit links als Zeitachse, Aktivität rechts.
+  - Zusagen als Segmente (ein Feld pro benötigte Person). «Findet statt» mit den drei Strahlen aus dem Logo.
+  - Linien-Icons statt Emojis für Kategorien, Ort, Ersteller und Sichtbarkeit. Ruhigere Karte (gedämpfte OpenStreetMap) mit Pins, die Icon und Uhrzeit zeigen.
+
 - **Rückmeldung aus Test:** Die Zeitwahl beim Erstellen zeigt auf manchen Handys AM/PM statt 00:00–23:59.
   **→ Anpassung:** Statt der eingebauten Zeitwahl des Handys (abhängig von dessen Spracheinstellung) gibt es eine eigene Auswahl: Stunde 00–23 und Minute in 5er-Schritten, angezeigt als «18 : 30 Uhr». Die Schnellwahl («in 30 Min.» usw.) bleibt.
 

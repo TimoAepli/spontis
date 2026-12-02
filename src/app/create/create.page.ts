@@ -8,6 +8,7 @@ import {
   IonContent,
   IonFooter,
   IonHeader,
+  IonIcon,
   IonInput,
   IonSpinner,
   IonTitle,
@@ -36,6 +37,9 @@ import {
 import { defaultVisibility } from '../core/logic/visibility';
 import { CATEGORIES, Category, Visibility } from '../core/models';
 import { LocationPickerComponent, PickedLocation } from './location-picker.component';
+import { SegmentsComponent } from '../shared/segments.component';
+import { addIcons } from 'ionicons';
+import { add, remove } from 'ionicons/icons';
 
 /** Neue Aktivität für heute erstellen. */
 @Component({
@@ -52,6 +56,8 @@ import { LocationPickerComponent, PickedLocation } from './location-picker.compo
     IonInput,
     IonButton,
     IonSpinner,
+    IonIcon,
+    SegmentsComponent,
     LocationPickerComponent,
   ],
   templateUrl: './create.page.html',
@@ -64,6 +70,7 @@ export class CreatePage {
   private readonly metrics = inject(MetricsService);
 
   constructor() {
+    addIcons({ add, remove });
     this.metrics.formOpened();
   }
 

@@ -12,8 +12,10 @@
   @if (auth.profile(); as p) {
     <section class="me">
       <div class="avatar" aria-hidden="true">{{ p.first_name.charAt(0).toUpperCase() }}</div>
-      <h2>{{ p.first_name }}</h2>
-      <p class="username">{{ p.username ? '@' + p.username : 'Gast' }}</p>
+      <div>
+        <h2>{{ p.first_name }}</h2>
+        <p class="username">{{ p.username ? '@' + p.username : 'Gast' }}</p>
+      </div>
     </section>
 
     <!-- Offene Anfragen an mich: zuoberst, damit man sie sieht -->
@@ -118,7 +120,7 @@
       <section class="card">
         <h3>Konto sichern</h3>
         @if (auth.email(); as email) {
-          <p class="secured">✓ Gesichert mit <strong>{{ email }}</strong></p>
+          <p class="secured">Gesichert mit {{ email }}</p>
           <p class="muted">Du kannst dich auf jedem Gerät mit E-Mail und Passwort anmelden.</p>
         } @else {
           <p class="muted">

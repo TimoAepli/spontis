@@ -109,6 +109,15 @@ export function joinTime(hour: string, minute: string): string {
   return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
 }
 
+/** Kurze Form für die Zeitachse: «jetzt», «in 25 Min.», «in 2 Std.», «läuft». */
+export function relativeShort(start: Date, now: Date = new Date()): string {
+  const minutes = Math.round((start.getTime() - now.getTime()) / 60000);
+  if (Math.abs(minutes) <= 2) return 'jetzt';
+  if (minutes < 0) return 'läuft';
+  if (minutes < 60) return `in ${minutes} Min.`;
+  return `in ${Math.floor(minutes / 60)} Std.`;
+}
+
 /** Sortiert nach Startzeit, früheste zuerst (neue Liste, Original bleibt unverändert). */
 export function sortByStart<T extends { startsAt: Date }>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());

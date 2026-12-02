@@ -4,36 +4,107 @@ html {
   color-scheme: light;
 }
 
-// Grosse Touch-Ziele: Buttons mindestens 48 px hoch.
-ion-button {
-  --border-radius: 12px;
-  min-height: 48px;
-  font-weight: 600;
-  text-transform: none;
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 0;
 }
 
-// Eingabefeld mit grauem Hintergrund, gut sichtbar und gross genug für den Daumen.
+// Titel in der runden Display-Schrift
+h1,
+h2,
+h3,
+.sp-display {
+  font-family: var(--sp-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--sp-navy);
+}
+
+// Kopfzeilen: Zurück/Abbrechen nicht direkt am Rand
+ion-toolbar ion-buttons[slot='start'] {
+  padding-left: 6px;
+}
+
+ion-back-button {
+  --color: var(--sp-navy);
+  font-weight: 600;
+}
+
+// Grosse Touch-Ziele: Buttons mindestens 48 px hoch.
+ion-button {
+  --border-radius: var(--sp-radius);
+  --box-shadow: none;
+  min-height: 48px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+// Eingabefeld: eingelassene Fläche, gut sichtbar und gross genug für den Daumen.
 ion-input.sp-input {
-  --background: var(--sp-surface);
+  --background: var(--sp-sunken);
+  --color: var(--sp-navy);
+  --placeholder-color: var(--sp-muted);
+  --placeholder-opacity: 1;
   --padding-start: 16px;
   --padding-end: 16px;
-  --border-radius: 12px;
-  --highlight-color-focused: var(--ion-color-primary);
+  --border-radius: var(--sp-radius);
+  --highlight-color-focused: var(--sp-navy);
   min-height: 52px;
-  border-radius: 12px;
+  border-radius: var(--sp-radius);
   font-size: 17px;
+}
+
+// Tastatur-Fokus immer sichtbar
+:focus-visible {
+  outline: 2px solid var(--sp-spark);
+  outline-offset: 2px;
 }
 
 // Leerer Zustand (z. B. «Heute ist noch nichts los»)
 .sp-empty {
-  margin-top: 25vh;
+  margin: 22vh auto 0;
+  max-width: 300px;
   text-align: center;
   color: var(--sp-muted);
+  line-height: 1.45;
 
   .sp-empty-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--ion-text-color);
-    margin-bottom: 4px;
+    font-family: var(--sp-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--sp-navy);
+    margin-bottom: 6px;
+  }
+}
+
+// Kategorie-Symbol: Linien-Icon in einem Kreis
+.sp-cat {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sp-sunken);
+  color: var(--sp-navy);
+  font-size: 20px;
+}
+
+// Karten: OpenStreetMap gedämpft, damit die Pins im Vordergrund stehen
+.leaflet-tile-pane {
+  filter: saturate(0.3) brightness(1.04) contrast(0.92);
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

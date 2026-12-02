@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { IonSearchbar, IonSpinner } from '@ionic/angular/standalone';
 import * as L from 'leaflet';
+import { addBaseTiles } from '../core/map-tiles';
 import { GeocodingService, Place } from '../core/geocoding.service';
 import { ST_GALLEN } from '../core/logic/geo';
 
@@ -86,10 +87,7 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
       zoom: 14,
       zoomControl: false,
     });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(this.map);
+    addBaseTiles(this.map);
 
     this.map.on('click', (e: L.LeafletMouseEvent) => void this.setFromMap(e.latlng.lat, e.latlng.lng));
 
@@ -144,7 +142,7 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
 
   private placeMarker(lat: number, lng: number): void {
     if (!this.map) return;
-    const icon = L.divIcon({ className: '', html: '<div class="sp-pick">📍</div>', iconSize: [0, 0] });
+    const icon = L.divIcon({ className: '', html: '<div class="sp-pick"><ion-icon name="location"></ion-icon></div>', iconSize: [0, 0] });
     if (this.marker) this.marker.setLatLng([lat, lng]);
     else this.marker = L.marker([lat, lng], { icon }).addTo(this.map);
     this.hasPoint.set(true);

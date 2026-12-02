@@ -21,7 +21,7 @@
             [attr.aria-pressed]="category() === c[0]"
             (click)="selectCategory(c[0])"
           >
-            <span class="emoji" aria-hidden="true">{{ c[1].emoji }}</span>
+            <ion-icon [name]="c[1].icon" aria-hidden="true" />
             <span>{{ c[1].label }}</span>
           </button>
         }
@@ -114,7 +114,7 @@
           [disabled]="minParticipants() <= minAllowed"
           (click)="changeParticipants(-1)"
         >
-          −
+          <ion-icon name="remove" aria-hidden="true" />
         </button>
         <div class="value" aria-live="polite">
           <strong>{{ minParticipants() }}</strong>
@@ -126,10 +126,11 @@
           [disabled]="minParticipants() >= maxAllowed"
           (click)="changeParticipants(1)"
         >
-          +
+          <ion-icon name="add" aria-hidden="true" />
         </button>
       </div>
-      <p class="help">Ab dieser Anzahl zeigt spontis «Findet statt».</p>
+      <app-segments class="preview" [count]="1" [min]="minParticipants()" size="large" />
+      <p class="help">Du bist das erste Feld. Sind alle Felder voll, zeigt spontis «Findet statt».</p>
     </section>
 
     <!-- Sichtbarkeit -->
@@ -143,8 +144,9 @@
           [attr.aria-pressed]="visibility() === 'friends'"
           (click)="selectVisibility('friends')"
         >
-          <strong>👥 Nur Freunde</strong>
-          <span>Nur deine Freunde sehen und beitreten</span>
+          <ion-icon name="people-outline" aria-hidden="true" />
+          <strong>Nur Freunde</strong>
+          <span>In «Entdecken» nur für deine Freunde. Wer den Link hat, kann auch beitreten.</span>
         </button>
         <button
           type="button"
@@ -153,8 +155,9 @@
           [attr.aria-pressed]="visibility() === 'nearby'"
           (click)="selectVisibility('nearby')"
         >
-          <strong>📍 Alle in der Nähe</strong>
-          <span>Alle im Umkreis von 15 km</span>
+          <ion-icon name="navigate-outline" aria-hidden="true" />
+          <strong>Alle in der Nähe</strong>
+          <span>Für alle im Umkreis von 15 km sichtbar.</span>
         </button>
       </div>
     </section>
@@ -167,7 +170,7 @@
 <ion-footer class="ion-no-border">
   <ion-toolbar>
     <div class="footer">
-      <ion-button expand="block" size="large" [disabled]="busy()" (click)="submit()">
+      <ion-button expand="block" size="large" color="secondary" [disabled]="busy()" (click)="submit()">
         @if (busy()) {
           <ion-spinner name="crescent" />
         } @else {

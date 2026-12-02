@@ -39,6 +39,8 @@
               "node_modules/@ionic/angular/css/flex-utils.css",
               "node_modules/@ionic/angular/css/text-alignment.css",
               "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/@fontsource-variable/figtree/index.css",
+              "node_modules/@fontsource-variable/fredoka/index.css",
               "src/theme/variables.scss",
               "src/styles.scss"
             ],

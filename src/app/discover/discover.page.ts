@@ -12,6 +12,7 @@ import {
   ViewWillEnter,
 } from '@ionic/angular/standalone';
 import { DataSource } from '../core/data/data-source';
+import { isDemoMode } from '../core/demo-mode';
 import { ST_GALLEN } from '../core/logic/geo';
 import { sortByStart } from '../core/logic/time';
 import { isInDiscoverRange } from '../core/logic/visibility';
@@ -44,6 +45,15 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
   private readonly data = inject(DataSource);
 
   readonly view = signal<View>('liste');
+  /** Demo-Modus gut sichtbar markieren */
+  readonly demo = isDemoMode();
+  /** «Mittwoch, 2. Dezember» */
+  readonly todayLabel = new Intl.DateTimeFormat('de-CH', {
+    timeZone: 'Europe/Zurich',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date());
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly now = signal(new Date());

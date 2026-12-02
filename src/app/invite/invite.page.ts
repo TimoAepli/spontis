@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton, IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { helpCircleOutline } from 'ionicons/icons';
 import { DataSource } from '../core/data/data-source';
 import {
   FriendRequestResult,
@@ -16,14 +18,16 @@ import {
  */
 @Component({
   selector: 'app-invite',
-  imports: [IonContent, IonButton, IonSpinner],
+  imports: [IonContent, IonButton, IonSpinner, IonIcon],
   template: `
     <ion-content class="ion-padding">
       <div class="box">
         @if (busy()) {
           <ion-spinner name="crescent" />
         } @else {
-          <div class="icon" aria-hidden="true">{{ ok() ? '🤝' : '🤔' }}</div>
+          <div class="icon" [class.ok]="ok()" aria-hidden="true">
+            <ion-icon [name]="ok() ? 'people-outline' : 'help-circle-outline'" />
+          </div>
           <p class="text" role="status">{{ text() }}</p>
           <ion-button expand="block" size="large" (click)="goOn()">Weiter zu spontis</ion-button>
         }
@@ -32,8 +36,9 @@ import {
   `,
   styles: `
     .box { max-width: 420px; margin: 20vh auto 0; text-align: center; }
-    .icon { font-size: 64px; margin-bottom: 12px; }
-    .text { font-size: 18px; line-height: 1.4; margin: 0 0 28px; }
+    .icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%; background: var(--sp-sunken); color: var(--sp-navy); font-size: 40px; }
+    .icon.ok { background: var(--sp-spark-soft); color: var(--sp-spark); }
+    .text { font-size: 18px; line-height: 1.45; margin: 0 0 28px; color: var(--sp-navy); }
   `,
 })
 export class InvitePage implements OnInit {
@@ -45,6 +50,10 @@ export class InvitePage implements OnInit {
   readonly text = signal('');
   readonly ok = signal(false);
   private result: FriendRequestResult | null = null;
+
+  constructor() {
+    addIcons({ helpCircleOutline });
+  }
 
   async ngOnInit(): Promise<void> {
     const code = normalizeInviteCode(this.code());

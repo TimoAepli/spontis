@@ -42,37 +42,50 @@
     @let p = progress()!;
 
     <div class="map-box">
-      <app-static-map [lat]="a.lat" [lng]="a.lng" [emoji]="category()!.emoji" />
+      <app-static-map [lat]="a.lat" [lng]="a.lng" [icon]="category()!.icon" />
     </div>
 
     <div class="content">
       <header class="head">
-        <p class="time">{{ time() }}</p>
+        <div class="kicker">
+          <span class="sp-cat"><ion-icon [name]="category()!.icon" aria-hidden="true" /></span>
+          <span class="time">{{ startTime() }}</span>
+          <span class="relative">{{ relative() }}</span>
+        </div>
         <h1>{{ a.title }}</h1>
+        <a class="meta place" [href]="mapsLink()" target="_blank" rel="noopener">
+          <ion-icon name="location-outline" aria-hidden="true" />
+          <span>{{ a.placeName }}</span>
+          <ion-icon class="open" name="open-outline" aria-label="In Karten-App öffnen" />
+        </a>
         <p class="meta">
-          <a [href]="mapsLink()" target="_blank" rel="noopener">📍 {{ a.placeName }}</a>
+          <ion-icon name="person-outline" aria-hidden="true" />
+          <span>von {{ a.creatorFirstName }}</span>
         </p>
-        <p class="meta">von {{ a.creatorFirstName }} · {{ visibilityLabel() }}</p>
+        <p class="meta">
+          <ion-icon [name]="a.visibility === 'friends' ? 'lock-closed-outline' : 'navigate-outline'" aria-hidden="true" />
+          <span>{{ visibilityLabel() }}</span>
+        </p>
       </header>
 
-      <!-- Zusagezähler -->
+      <!-- Zusagestand: das eine auffällige Element der Seite -->
       <section class="status" [class.happening]="p.isHappening" [class.pop]="justHappened()" aria-live="polite">
         <div class="count-row">
-          <span class="count">{{ p.count }}<small>/{{ p.min }}</small></span>
-          <span class="count-label">dabei</span>
+          <p class="count">
+            <span class="num">{{ p.count }}</span>
+            <span class="of">von {{ p.min }} dabei</span>
+          </p>
           @if (p.isHappening) {
-            <span class="badge">🎉 Findet statt</span>
+            <app-happening-badge size="large" />
           }
         </div>
-        <div class="progress" role="progressbar" [attr.aria-valuenow]="p.count" [attr.aria-valuemax]="p.min">
-          <div class="bar" [style.width.%]="p.ratio * 100"></div>
-        </div>
+        <app-segments [count]="p.count" [min]="p.min" size="large" />
         @if (!p.isHappening) {
           <p class="hint">{{ hint() }}</p>
         }
       </section>
 
-      <ion-button class="share" expand="block" fill="outline" (click)="share()">
+      <ion-button class="share" expand="block" fill="outline" color="primary" (click)="share()">
         <ion-icon slot="start" name="share-outline" />
         In den Gruppenchat teilen
       </ion-button>
@@ -87,11 +100,11 @@
               <span class="name">
                 {{ person.firstName }}
                 @if (person.userId === myId()) {
-                  <span class="you">(du)</span>
+                  <span class="you">Du</span>
                 }
               </span>
               @if (person.userId === a.creatorId) {
-                <span class="role">organisiert</span>
+                <span class="role">Organisiert</span>
               }
             </li>
           }
@@ -126,7 +139,7 @@
                 [ngModel]="guestName()"
                 (ngModelChange)="guestName.set($event ?? '')"
               />
-              <ion-button type="submit" size="large" [disabled]="busy()">
+              <ion-button type="submit" size="large" color="secondary" [disabled]="busy()">
                 @if (busy()) {
                   <ion-spinner name="crescent" />
                 } @else {
@@ -138,15 +151,14 @@
               <p class="guest-error">{{ err }}</p>
             }
             <p class="guest-links">
-              Ohne Konto, nur mit Namen. ·
-              <a [routerLink]="['/login']" [queryParams]="{ weiter: returnUrl() }">Anmelden</a> ·
-              <a [routerLink]="['/willkommen']" [queryParams]="{ weiter: returnUrl() }">Konto erstellen</a>
+              Ohne Konto, nur mit deinem Namen.
+              <a [routerLink]="['/login']" [queryParams]="{ weiter: returnUrl() }">Anmelden</a>
             </p>
           </form>
         } @else if (isCreator()) {
           <p class="own">Du organisierst diese Aktivität.</p>
         } @else if (a.isJoined) {
-          <ion-button expand="block" size="large" fill="outline" [disabled]="busy()" (click)="leave()">
+          <ion-button expand="block" size="large" fill="outline" color="primary" [disabled]="busy()" (click)="leave()">
             @if (busy()) {
               <ion-spinner name="crescent" />
             } @else {
@@ -154,7 +166,7 @@
             }
           </ion-button>
         } @else {
-          <ion-button expand="block" size="large" [disabled]="busy()" (click)="join()">
+          <ion-button expand="block" size="large" color="secondary" [disabled]="busy()" (click)="join()">
             @if (busy()) {
               <ion-spinner name="crescent" />
             } @else {

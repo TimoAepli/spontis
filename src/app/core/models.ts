@@ -47,13 +47,16 @@ export interface Friend {
   direction: 'incoming' | 'outgoing';
 }
 
-/** Anzeige-Infos pro Kategorie. */
-export const CATEGORIES: Record<Category, { label: string; emoji: string }> = {
-  sport: { label: 'Sport', emoji: '⚽' },
-  ausgang: { label: 'Ausgang', emoji: '🍻' },
-  essen: { label: 'Essen', emoji: '🍝' },
-  kultur: { label: 'Kultur', emoji: '🎭' },
-  anderes: { label: 'Anderes', emoji: '✨' },
+/**
+ * Anzeige-Infos pro Kategorie.
+ * icon = Ionicons-Name (in der App), emoji = nur für den Text beim Teilen im Gruppenchat.
+ */
+export const CATEGORIES: Record<Category, { label: string; icon: string; emoji: string }> = {
+  sport: { label: 'Sport', icon: 'football-outline', emoji: '⚽' },
+  ausgang: { label: 'Ausgang', icon: 'beer-outline', emoji: '🍻' },
+  essen: { label: 'Essen', icon: 'restaurant-outline', emoji: '🍝' },
+  kultur: { label: 'Kultur', icon: 'ticket-outline', emoji: '🎭' },
+  anderes: { label: 'Anderes', icon: 'shapes-outline', emoji: '✨' },
 };
 
 export const VISIBILITY_LABELS: Record<Visibility, string> = {
