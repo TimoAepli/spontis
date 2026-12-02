@@ -54,14 +54,21 @@
     <section class="block" [class.has-error]="shownErrors().time">
       <h2>Wann? <span class="sub">heute</span></h2>
       <div class="time-row">
-        <input
-          class="time-input"
-          type="time"
-          name="time"
-          aria-label="Startzeit"
-          [ngModel]="time()"
-          (ngModelChange)="time.set($event ?? '')"
-        />
+        <!-- Eigene Auswahl statt <input type="time">: immer 24 Stunden, nie AM/PM -->
+        <div class="time-picker">
+          <select aria-label="Stunde" (change)="setHour($any($event.target).value)">
+            @for (h of hours; track h) {
+              <option [value]="h" [selected]="h === timeParts().hour">{{ h }}</option>
+            }
+          </select>
+          <span class="colon" aria-hidden="true">:</span>
+          <select aria-label="Minute" (change)="setMinute($any($event.target).value)">
+            @for (m of minutes; track m) {
+              <option [value]="m" [selected]="m === timeParts().minute">{{ m }}</option>
+            }
+          </select>
+          <span class="uhr">Uhr</span>
+        </div>
         <div class="chips">
           @for (q of quickTimes(); track q.label) {
             <button type="button" class="chip" [class.active]="time() === q.value" (click)="time.set(q.value)">

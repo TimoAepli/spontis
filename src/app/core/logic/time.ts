@@ -91,6 +91,24 @@ export function suggestStart(now: Date = new Date()): Date {
   return latest.getTime() > now.getTime() ? latest : now;
 }
 
+/** Stunden für die Zeitwahl: «00» bis «23» (immer 24-Stunden-Format, nie AM/PM). */
+export const HOUR_OPTIONS: readonly string[] = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+
+/** Minuten für die Zeitwahl in 5er-Schritten: «00», «05» … «55». */
+export const MINUTE_OPTIONS: readonly string[] = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+
+/** «18:30» → { hour: '18', minute: '30' }; Minuten werden auf 5 abgerundet, damit sie in der Auswahl vorkommen. */
+export function splitTime(time: string): { hour: string; minute: string } {
+  const [h = '00', m = '00'] = time.split(':');
+  const minute = Math.floor(Math.min(59, Math.max(0, Number(m) || 0)) / 5) * 5;
+  return { hour: h.padStart(2, '0'), minute: String(minute).padStart(2, '0') };
+}
+
+/** ('8', '5') → «08:05» */
+export function joinTime(hour: string, minute: string): string {
+  return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
+}
+
 /** Sortiert nach Startzeit, früheste zuerst (neue Liste, Original bleibt unverändert). */
 export function sortByStart<T extends { startsAt: Date }>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());

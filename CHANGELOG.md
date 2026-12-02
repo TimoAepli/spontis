@@ -51,5 +51,8 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** In den Eingabefeldern bei Registrierung und Konto stehen Beispiele wie «z. B. lea_sg». Das verwirrt.
   **→ Anpassung:** Die Felder zeigen nur noch ihren Namen («Benutzername», «Anzeigename», «E-Mail», «Passwort», «Einladungscode»). Benutzernamen werden weiterhin klein gespeichert (Entscheid Team).
 
+- **Rückmeldung aus Test:** Die Zeitwahl beim Erstellen zeigt auf manchen Handys AM/PM statt 00:00–23:59.
+  **→ Anpassung:** Statt der eingebauten Zeitwahl des Handys (abhängig von dessen Spracheinstellung) gibt es eine eigene Auswahl: Stunde 00–23 und Minute in 5er-Schritten, angezeigt als «18 : 30 Uhr». Die Schnellwahl («in 30 Min.» usw.) bleibt.
+
 - **Rückmeldung aus Test:** Das Abzeichen «Powered by Netlify» stört und wirkt unprofessionell.
   **→ Anpassung:** Hosting zu **Vercel** gewechselt (gratis, ohne Abzeichen). Neue Adresse: **https://spontis-sg.vercel.app**. Der Streifen für das Abzeichen ist entfernt, die App geht wieder bis zum unteren Rand.

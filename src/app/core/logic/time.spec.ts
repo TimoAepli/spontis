@@ -1,4 +1,15 @@
-import { formatTime, isToday, relativeStart, sortByStart, suggestStart, todayAt } from './time';
+import {
+  formatTime,
+  HOUR_OPTIONS,
+  isToday,
+  joinTime,
+  MINUTE_OPTIONS,
+  relativeStart,
+  sortByStart,
+  splitTime,
+  suggestStart,
+  todayAt,
+} from './time';
 
 describe('Zeit', () => {
   it('formatiert in Schweizer Zeit', () => {
@@ -45,6 +56,20 @@ describe('Zeit', () => {
     expect(formatTime(suggestStart(now))).toBe('17:45');
     const late = new Date('2026-11-25T22:40:00Z'); // 23:40 Zürich
     expect(formatTime(suggestStart(late))).toBe('23:45');
+  });
+
+  it('Zeitwahl im 24-Stunden-Format: 00 bis 23 Uhr, Minuten in 5er-Schritten', () => {
+    expect(HOUR_OPTIONS[0]).toBe('00');
+    expect(HOUR_OPTIONS[23]).toBe('23');
+    expect(HOUR_OPTIONS.length).toBe(24);
+    expect(MINUTE_OPTIONS).toEqual(['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
+  });
+
+  it('zerlegt und setzt Uhrzeiten zusammen', () => {
+    expect(splitTime('18:30')).toEqual({ hour: '18', minute: '30' });
+    expect(splitTime('07:33')).toEqual({ hour: '07', minute: '30' }); // abgerundet auf 5
+    expect(joinTime('8', '5')).toBe('08:05');
+    expect(joinTime('23', '55')).toBe('23:55');
   });
 
   it('sortiert nach Startzeit', () => {

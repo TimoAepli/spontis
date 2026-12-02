@@ -23,7 +23,16 @@ import {
   MIN_PARTICIPANTS,
   validateDraft,
 } from '../core/logic/activity-draft';
-import { formatTime, isToday, suggestStart, todayAt } from '../core/logic/time';
+import {
+  formatTime,
+  HOUR_OPTIONS,
+  isToday,
+  joinTime,
+  MINUTE_OPTIONS,
+  splitTime,
+  suggestStart,
+  todayAt,
+} from '../core/logic/time';
 import { defaultVisibility } from '../core/logic/visibility';
 import { CATEGORIES, Category, Visibility } from '../core/models';
 import { LocationPickerComponent, PickedLocation } from './location-picker.component';
@@ -103,6 +112,19 @@ export class CreatePage {
       })
       .filter((q) => q.today);
   });
+
+  // Zeitwahl im 24-Stunden-Format
+  readonly hours = HOUR_OPTIONS;
+  readonly minutes = MINUTE_OPTIONS;
+  readonly timeParts = computed(() => splitTime(this.time()));
+
+  setHour(hour: string): void {
+    this.time.set(joinTime(hour, this.timeParts().minute));
+  }
+
+  setMinute(minute: string): void {
+    this.time.set(joinTime(this.timeParts().hour, minute));
+  }
 
   selectCategory(c: Category): void {
     this.category.set(c);

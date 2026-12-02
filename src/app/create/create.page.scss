@@ -68,17 +68,43 @@
   gap: 10px;
 }
 
-.time-input {
+.time-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   height: 52px;
-  padding: 0 14px;
-  border: 0;
+  padding: 0 12px 0 6px;
   border-radius: 12px;
   background: var(--sp-surface);
-  font: inherit;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ion-text-color);
-  min-width: 120px;
+
+  select {
+    height: 44px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ion-text-color);
+    appearance: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--ion-color-primary);
+    }
+  }
+
+  .colon {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .uhr {
+    margin-left: 4px;
+    color: var(--sp-muted);
+  }
 }
 
 .chips {
