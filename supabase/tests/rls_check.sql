@@ -38,14 +38,14 @@ values
   ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1',
    'essen', 'Pizza nur Freunde', public.today_start() + interval '20 hours',
    47.4245, 9.3767, 'Marktplatz', 3, 'friends'),
-  -- b2: «Alle in der Nähe», heute
+  -- b2: «Öffentlich», heute
   ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000a1',
    'sport', 'Volleyball offen', public.today_start() + interval '18 hours',
-   47.4300, 9.3800, 'Kreuzbleiche', 4, 'nearby'),
-  -- b3: «Alle in der Nähe», aber gestern
+   47.4300, 9.3800, 'Kreuzbleiche', 4, 'public'),
+  -- b3: «Öffentlich», aber gestern
   ('00000000-0000-0000-0000-0000000000b3', '00000000-0000-0000-0000-0000000000a1',
    'kultur', 'Gestern vorbei', public.today_start() - interval '4 hours',
-   47.4230, 9.3700, 'Stiftsbezirk', 2, 'nearby');
+   47.4230, 9.3700, 'Stiftsbezirk', 2, 'public');
 
 
 -- ---------- Cem (kein Freund) ----------
@@ -92,7 +92,7 @@ begin
   -- Gesponsert selbst setzen muss scheitern
   begin
     insert into public.activities (category, title, starts_at, lat, lng, place_name, min_participants, visibility, is_sponsored)
-    values ('sport', 'Fake Sponsor', now(), 47.42, 9.37, 'Test', 2, 'nearby', true);
+    values ('sport', 'Fake Sponsor', now(), 47.42, 9.37, 'Test', 2, 'public', true);
     raise exception 'FEHLER: is_sponsored kann von der App gesetzt werden';
   exception when insufficient_privilege then null;
   end;
@@ -100,7 +100,7 @@ begin
   -- Aktivität für morgen erstellen muss scheitern
   begin
     insert into public.activities (category, title, starts_at, lat, lng, place_name, min_participants, visibility)
-    values ('sport', 'Morgen', public.today_start() + interval '1 day 10 hours', 47.42, 9.37, 'Test', 2, 'nearby');
+    values ('sport', 'Morgen', public.today_start() + interval '1 day 10 hours', 47.42, 9.37, 'Test', 2, 'public');
     raise exception 'FEHLER: Aktivität für morgen konnte erstellt werden';
   exception when insufficient_privilege then null;
   end;
@@ -224,6 +224,119 @@ begin
   delete from public.participants
   where activity_id = '00000000-0000-0000-0000-0000000000b1'
     and user_id = '00000000-0000-0000-0000-0000000000a4';
+end $$;
+
+
+-- ---------- Rückmeldungen 02.12.: Freunde von Freunden, Wechsel, Limit, Bearbeiten ----------
+-- Zusätzliche Testdaten (als Administrator): Eva (a5) ist mit Ben befreundet, nicht mit Anna.
+reset role;
+insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at) values
+  ('00000000-0000-0000-0000-0000000000a5', 'authenticated', 'authenticated', true, now(), now());
+insert into public.profiles (id, username, first_name, invite_code) values
+  ('00000000-0000-0000-0000-0000000000a5', 'rlstest_eva', 'Eva', 'TEVA05');
+insert into public.friendships (user_id, friend_id, status) values
+  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a5', 'accepted');
+insert into public.activities
+  (id, creator_id, category, title, starts_at, lat, lng, place_name, min_participants, max_participants,
+   visibility, visibility_after, visibility_switch_at)
+values
+  -- b4: «Freunde von Freunden»
+  ('00000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000a1', 'ausgang', 'FoF',
+   public.today_start() + interval '21 hours', 47.42, 9.37, 'Bar', 2, null, 'friends_of_friends', null, null),
+  -- b5: «Nur Freunde», wechselte vor 1 Min. auf «Öffentlich»
+  ('00000000-0000-0000-0000-0000000000b5', '00000000-0000-0000-0000-0000000000a1', 'sport', 'Wechsel vorbei',
+   public.today_start() + interval '22 hours', 47.42, 9.37, 'Park', 2, null, 'friends', 'public', now() - interval '1 minute'),
+  -- b6: «Nur Freunde», wechselt erst in 1 Std. auf «Öffentlich»
+  ('00000000-0000-0000-0000-0000000000b6', '00000000-0000-0000-0000-0000000000a1', 'sport', 'Wechsel später',
+   public.today_start() + interval '22 hours', 47.42, 9.37, 'Park', 2, null, 'friends', 'public', now() + interval '1 hour'),
+  -- b7: «Öffentlich» mit Limit 2 (Anna ist schon dabei → noch 1 Platz)
+  ('00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000a1', 'essen', 'Limit 2',
+   public.today_start() + interval '19 hours', 47.42, 9.37, 'Tisch', 2, 2, 'public', null, null);
+
+set local role authenticated;
+
+-- Eva (Freundin von Ben, nicht von Anna)
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a5","role":"authenticated"}';
+do $$
+begin
+  if not exists (select 1 from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b4') then
+    raise exception 'FEHLER: Freundin einer Freundin sieht «Freunde von Freunden» nicht';
+  end if;
+  if exists (select 1 from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b1') then
+    raise exception 'FEHLER: Freundin einer Freundin sieht «Nur Freunde»';
+  end if;
+  if not (select creator_is_friend = false from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b4') then
+    raise exception 'FEHLER: creator_is_friend falsch';
+  end if;
+end $$;
+
+-- Dora (Gast, mit niemandem befreundet)
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a4","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  if exists (select 1 from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b4') then
+    raise exception 'FEHLER: Fremde sieht «Freunde von Freunden»';
+  end if;
+  if not exists (select 1 from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b5' and visibility_now = 'public') then
+    raise exception 'FEHLER: Geplanter Wechsel auf «Öffentlich» greift nicht';
+  end if;
+  if exists (select 1 from public.activity_feed where id = '00000000-0000-0000-0000-0000000000b6') then
+    raise exception 'FEHLER: Wechsel greift schon vor der Zeit';
+  end if;
+
+  -- Limit: Dora bekommt den letzten Platz …
+  insert into public.participants (activity_id) values ('00000000-0000-0000-0000-0000000000b7');
+
+  -- … und kann fremde Aktivitäten nicht bearbeiten
+  update public.activities set title = 'gehackt' where id = '00000000-0000-0000-0000-0000000000b2';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FEHLER: Fremde Aktivität konnte bearbeitet werden'; end if;
+end $$;
+
+-- Eva: b7 ist voll; b2 (öffentlich, ohne Limit) geht
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a5","role":"authenticated"}';
+do $$
+begin
+  insert into public.participants (activity_id) values ('00000000-0000-0000-0000-0000000000b2');
+  begin
+    insert into public.participants (activity_id) values ('00000000-0000-0000-0000-0000000000b7');
+    raise exception 'FEHLER: Beitritt trotz erreichtem Limit möglich';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Anna bearbeitet ihre eigene Aktivität
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  update public.activities set title = 'Volleyball neu', max_participants = 8
+  where id = '00000000-0000-0000-0000-0000000000b2';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FEHLER: Ersteller kann eigene Aktivität nicht bearbeiten'; end if;
+
+  -- Limit unter die Zahl der Zugesagten senken: verboten (b2 hat jetzt 3 Zusagen)
+  begin
+    update public.activities set min_participants = 2, max_participants = 2 where id = '00000000-0000-0000-0000-0000000000b2';
+    raise exception 'FEHLER: Limit konnte unter die Zahl der Zugesagten gesenkt werden';
+  exception when check_violation then null;
+  end;
+
+  -- Auf morgen verschieben: verboten
+  begin
+    update public.activities set starts_at = public.today_start() + interval '1 day 10 hours'
+    where id = '00000000-0000-0000-0000-0000000000b2';
+    raise exception 'FEHLER: Aktivität konnte auf morgen verschoben werden';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- «Gesponsert» lässt sich auch beim Bearbeiten nicht setzen
+  begin
+    update public.activities set is_sponsored = true where id = '00000000-0000-0000-0000-0000000000b2';
+    raise exception 'FEHLER: is_sponsored kann beim Bearbeiten gesetzt werden';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 
