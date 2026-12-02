@@ -122,7 +122,7 @@ export class ProfilePage implements ViewWillEnter {
   async addByCode(): Promise<void> {
     const code = normalizeInviteCode(this.code());
     if (!isValidInviteCode(code)) {
-      this.message.set({ text: 'Ein Code hat 6 Zeichen, z. B. 4F9A2C.', ok: false });
+      this.message.set({ text: 'Ein Einladungscode hat 6 Zeichen.', ok: false });
       return;
     }
     this.busy.set(true);

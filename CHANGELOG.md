@@ -48,5 +48,8 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** Auf der Eventseite soll für Gäste statt «Zurück» ein Knopf «Registrieren» stehen.
   **→ Anpassung:** Gäste und Besucher ohne Konto sehen oben links «Registrieren». Nach der Registrierung geht es zurück zur Eventseite.
 
+- **Rückmeldung aus Test:** In den Eingabefeldern bei Registrierung und Konto stehen Beispiele wie «z. B. lea_sg». Das verwirrt.
+  **→ Anpassung:** Die Felder zeigen nur noch ihren Namen («Benutzername», «Anzeigename», «E-Mail», «Passwort», «Einladungscode»). Benutzernamen werden weiterhin klein gespeichert (Entscheid Team).
+
 - **Rückmeldung aus Test:** Das Abzeichen «Powered by Netlify» stört und wirkt unprofessionell.
   **→ Anpassung:** Hosting zu **Vercel** gewechselt (gratis, ohne Abzeichen). Neue Adresse: **https://spontis-sg.vercel.app**. Der Streifen für das Abzeichen ist entfernt, die App geht wieder bis zum unteren Rand.

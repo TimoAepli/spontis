@@ -16,7 +16,7 @@
           inputmode="email"
           autocomplete="email"
           autocapitalize="off"
-          placeholder="lea@example.ch"
+          placeholder="E-Mail"
           [ngModel]="email()"
           (ngModelChange)="email.set($event ?? '')"
         />
@@ -32,6 +32,7 @@
           name="password"
           type="password"
           autocomplete="current-password"
+          placeholder="Passwort"
           [ngModel]="password()"
           (ngModelChange)="password.set($event ?? '')"
         />
