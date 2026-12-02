@@ -80,51 +80,31 @@ ion-back-button {
   }
 }
 
-// Zeit: Schnellwahl oben, darunter das Zeit-Rad
-.time-wheel {
-  position: relative;
+// Zeit: kompaktes Feld (24 h) und Schnellwahl in einer Zeile
+.time-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  margin-top: 12px;
-  border: 1px solid var(--sp-line);
-  border-radius: var(--sp-radius-lg);
-  background: var(--sp-surface);
-  overflow: hidden;
+  gap: 10px;
+}
 
-  ion-datetime {
-    --background: var(--sp-surface);
-    --background-rgb: 255, 255, 255;
-    // Markierung der gewählten Zeile
-    --wheel-highlight-background: var(--sp-sunken);
-    --wheel-highlight-border-radius: var(--sp-radius);
-    --wheel-fade-background-rgb: 255, 255, 255;
-    width: auto;
-    min-width: 0;
-    max-width: 220px;
-    color: var(--sp-navy);
-  }
+.time-field {
+  justify-content: flex-start;
+}
 
-  // Ziffern in der Display-Schrift, die gewählte gross und dunkelblau
-  ion-datetime::part(wheel-item) {
-    font-family: var(--sp-display);
-    font-size: 22px;
-    font-weight: 500;
-    color: var(--sp-muted);
-  }
-
-  ion-datetime::part(wheel-item active) {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--sp-navy);
-  }
-
-  .uhr {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--sp-muted);
-    margin-left: -4px;
-  }
+// Das Feld selbst (Teil «native» von ion-datetime-button)
+.time-field::part(native) {
+  min-width: 104px;
+  height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: var(--sp-radius);
+  background: var(--sp-sunken);
+  color: var(--sp-navy);
+  font-family: var(--sp-display);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .chips {

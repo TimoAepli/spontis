@@ -54,6 +54,9 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** Die Zeitwahl (zwei Auswahlfelder) sieht nicht schön aus.
   **→ Anpassung:** Zeit-Rad direkt im Formular (Ionic «ion-datetime»), fest im 24-Stunden-Format mit Minuten in 5er-Schritten, im neuen Design. Die Schnellwahl («in 30 Min.» usw.) steht darüber und stellt das Rad mit ein.
 
+- **Rückmeldung aus Test:** Das Zeit-Rad im Formular ist viel zu gross. Lieber wieder das kompakte Feld wie früher, nur ohne AM/PM.
+  **→ Anpassung:** Kompaktes Zeitfeld («12:30») neben der Schnellwahl wie früher. Antippen öffnet ein kleines Pop-up mit dem Rad, fest im 24-Stunden-Format.
+
 - **Neues Logo vom Team → komplettes Redesign der App.**
   Ziel: professionell und eigenständig statt «KI-generiert».
   - Farben aus dem Logo: Nachtblau für Text und Struktur, Orange nur für das, was etwas auslöst (Plus, «Ich bin dabei», «Findet statt»).

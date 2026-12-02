@@ -108,3 +108,30 @@ ion-input.sp-input {
     transition-duration: 0.01ms !important;
   }
 }
+
+// Pop-up der Zeitwahl (liegt ausserhalb der Seite, darum global)
+ion-popover.time-popover {
+  --width: 220px;
+  --border-radius: var(--sp-radius-lg);
+  --box-shadow: 0 12px 32px rgba(2, 34, 91, 0.18);
+
+  ion-datetime {
+    --background: var(--sp-surface);
+    --background-rgb: 255, 255, 255;
+    --wheel-highlight-background: var(--sp-sunken);
+    --wheel-highlight-border-radius: var(--sp-radius);
+    --wheel-fade-background-rgb: 255, 255, 255;
+    color: var(--sp-navy);
+  }
+
+  ion-datetime::part(wheel-item) {
+    font-family: var(--sp-display);
+    font-size: 20px;
+    color: var(--sp-muted);
+  }
+
+  ion-datetime::part(wheel-item active) {
+    font-weight: 600;
+    color: var(--sp-navy);
+  }
+}

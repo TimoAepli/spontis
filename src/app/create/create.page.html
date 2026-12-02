@@ -53,27 +53,34 @@
     <!-- Zeit -->
     <section class="block" [class.has-error]="shownErrors().time">
       <h2>Wann? <span class="sub">heute</span></h2>
-      <div class="chips">
-        @for (q of quickTimes(); track q.label) {
-          <button type="button" class="chip" [class.active]="time() === q.value" (click)="time.set(q.value)">
-            {{ q.label }}
-          </button>
-        }
+      <div class="time-row">
+        <!--
+          Kompaktes Zeitfeld wie das eingebaute Feld des Handys, aber fest im 24-Stunden-Format.
+          Antippen öffnet ein kleines Rad (00–23 Uhr, Minuten in 5er-Schritten).
+        -->
+        <ion-datetime-button class="time-field" datetime="startzeit" aria-label="Startzeit wählen" />
+        <div class="chips">
+          @for (q of quickTimes(); track q.label) {
+            <button type="button" class="chip" [class.active]="time() === q.value" (click)="time.set(q.value)">
+              {{ q.label }}
+            </button>
+          }
+        </div>
       </div>
-      <!-- Zeit-Rad: immer 24 Stunden (00–23), Minuten in 5er-Schritten, unabhängig von der Handy-Sprache -->
-      <div class="time-wheel">
-        <ion-datetime
-          presentation="time"
-          hourCycle="h23"
-          locale="de-CH"
-          minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
-          aria-label="Startzeit"
-          [preferWheel]="true"
-          [value]="timeIso()"
-          (ionChange)="onTimeChange($event.detail.value)"
-        />
-        <span class="uhr" aria-hidden="true">Uhr</span>
-      </div>
+      <ion-popover class="time-popover" [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="startzeit"
+            presentation="time"
+            hourCycle="h23"
+            locale="de-CH"
+            minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
+            [preferWheel]="true"
+            [value]="timeIso()"
+            (ionChange)="onTimeChange($event.detail.value)"
+          />
+        </ng-template>
+      </ion-popover>
       @if (shownErrors().time; as err) {
         <p class="error">{{ err }}</p>
       }
