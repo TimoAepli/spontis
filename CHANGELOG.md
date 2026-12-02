@@ -51,6 +51,20 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 - **Rückmeldung aus Test:** In den Eingabefeldern bei Registrierung und Konto stehen Beispiele wie «z. B. lea_sg». Das verwirrt.
   **→ Anpassung:** Die Felder zeigen nur noch ihren Namen («Benutzername», «Anzeigename», «E-Mail», «Passwort», «Einladungscode»). Benutzernamen werden weiterhin klein gespeichert (Entscheid Team).
 
+### Tests vom 02.12.2026
+
+- **Rückmeldung aus Test:** In «Entdecken» ist nicht ersichtlich, was von Freunden kommt und wo Freunde mitmachen.
+  **→ Anpassung:** Liste und Karte sind gruppiert: «Von Freunden», «Mit Freunden» (Freunde machen mit), «Öffentlich», dazu «Von dir». Filter oben gelten für Liste und Karte. Auf der Karte hat jede Gruppe eine eigene Pin-Farbe. Die Aktivität zeigt «Mit Sara und Luca».
+
+- **Rückmeldung aus Test:** Eigene Aktivitäten lassen sich nicht mehr ändern.
+  **→ Anpassung:** Auf der eigenen Aktivität gibt es «Bearbeiten». Das Formular ist vorausgefüllt. Die Datenbank erlaubt das nur dem Ersteller.
+
+- **Rückmeldung aus Test:** Es braucht neben der Mindestanzahl auch ein Personenlimit.
+  **→ Anpassung:** Schalter «Personenlimit» beim Erstellen (bis 50 Personen). Ist es erreicht, steht «Ausgebucht» und niemand kann mehr beitreten, auch nicht über die API.
+
+- **Rückmeldung aus Test:** Sichtbarkeit zu grob.
+  **→ Anpassung:** Drei Stufen: «Nur Freunde», neu «Freunde von Freunden» und «Öffentlich» (statt «Alle in der Nähe», ohne 15-km-Umkreis). Mit «Später ändern» wechselt die Sichtbarkeit nach einer gewählten Zeit (30 Min. bis 3 Std.) automatisch, z. B. zuerst nur Freunde, nach 1 Std. öffentlich.
+
 - **Rückmeldung aus Test:** Die Zeitwahl (zwei Auswahlfelder) sieht nicht schön aus.
   **→ Anpassung:** Zeit-Rad direkt im Formular (Ionic «ion-datetime»), fest im 24-Stunden-Format mit Minuten in 5er-Schritten, im neuen Design. Die Schnellwahl («in 30 Min.» usw.) steht darüber und stellt das Rad mit ein.
 

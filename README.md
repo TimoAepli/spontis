@@ -24,6 +24,7 @@ Danach http://localhost:4200 öffnen. Für die Handy-Ansicht im Browser die Entw
 3. **Datenbank anlegen:** *SQL Editor → New query*, nacheinander den Inhalt dieser Dateien einfügen und jeweils **Run** klicken:
    1. `supabase/migrations/20261125090000_init.sql`
    2. `supabase/migrations/20261126090000_link_access_guests.sql` (Gäste und Link-Zugriff)
+   3. `supabase/migrations/20261202120000_visibility_limit_edit.sql` (Öffentlich, Freunde von Freunden, geplanter Wechsel, Personenlimit, Bearbeiten)
 
    Weitere Migrationen in `supabase/migrations/` immer in der Reihenfolge des Dateinamens ausführen.
 4. **«Konto sichern» ermöglichen:** *Authentication → Sign In / Providers → Email*: «Enable Email provider» **an**, **«Confirm email» aus**.
@@ -38,7 +39,10 @@ Danach http://localhost:4200 öffnen. Für die Handy-Ansicht im Browser die Entw
 ### Was die Datenbank absichert (Row Level Security)
 | Regel | Umsetzung |
 |---|---|
-| «Nur Freunde»-Aktivitäten erscheinen in «Entdecken» nur für Freunde | Policy `activities_select` mit `are_friends()` |
+| «Nur Freunde» nur für Freunde, «Freunde von Freunden» auch für deren Freunde, «Öffentlich» für alle | Policy `activities_select` mit `visible_to()` |
+| Geplanter Wechsel der Sichtbarkeit greift genau zur gewählten Zeit | Funktion `effective_visibility()` (ohne Zeitplaner) |
+| Personenlimit: Ist es erreicht, kann niemand mehr beitreten | Funktion `activity_has_space()` in Policy `participants_insert` |
+| Nur Ersteller dürfen bearbeiten, Limit nie unter die Zahl der Zugesagten | Policy `activities_update`, Trigger `activities_check_max` |
 | Wer den Link hat, sieht die Aktivität und kann beitreten (auch ohne Konto als Gast) | Funktionen `activity_by_link()`, `participants_by_link()`, Policy `participants_insert` |
 | Aktivitäten verschwinden nach Ende des Tages | `activities_select` zeigt nur `starts_at` von heute (Zeitzone Zürich) |
 | Beitreten nur zu Aktivitäten von heute, nur für sich selbst | Policy `participants_insert` |
