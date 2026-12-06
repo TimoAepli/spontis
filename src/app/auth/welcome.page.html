@@ -2,13 +2,7 @@
   <div class="welcome">
     <header class="brand">
       <img class="logo" src="brand/logo.svg" alt="spontis" width="200" height="169" />
-      @if (auth.isGuest()) {
-        <p class="claim">
-          Du bist als Gast dabei. Wähle einen Benutzernamen, um alles zu sehen und selbst etwas zu starten.
-        </p>
-      } @else {
-        <p class="claim">Heute spontan etwas unternehmen.<br />Ein Klick, und du bist dabei.</p>
-      }
+      <p class="claim">Heute spontan etwas unternehmen.<br />Ein Klick, und du bist dabei.</p>
     </header>
 
     <form (ngSubmit)="submit()" novalidate>

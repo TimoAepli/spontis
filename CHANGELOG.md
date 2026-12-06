@@ -88,3 +88,6 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 
 - **Rückmeldung aus Test:** Den Anzeigenamen kann man nach der Registrierung nicht mehr ändern.
   **→ Anpassung:** Im Profil steht neben dem Namen «Ändern». Der neue Anzeigename (1–40 Zeichen) wird gespeichert und erscheint überall, wo der Name vorkommt (Zusagen, Freunde, Ersteller).
+
+- **Rückmeldung aus Test:** Der Hinweis «Du bist als Gast dabei …» auf der Registrierungsseite verwirrt.
+  **→ Anpassung:** Hinweis entfernt. Die Registrierungsseite zeigt für alle denselben Text «Heute spontan etwas unternehmen.».
