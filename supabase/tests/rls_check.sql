@@ -97,11 +97,11 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- Aktivität für morgen erstellen muss scheitern
+  -- Aktivität mehr als 7 Tage im Voraus erstellen muss scheitern
   begin
     insert into public.activities (category, title, starts_at, lat, lng, place_name, min_participants, visibility)
-    values ('sport', 'Morgen', public.today_start() + interval '1 day 10 hours', 47.42, 9.37, 'Test', 2, 'public');
-    raise exception 'FEHLER: Aktivität für morgen konnte erstellt werden';
+    values ('sport', 'Zu weit', public.today_start() + interval '8 days 10 hours', 47.42, 9.37, 'Test', 2, 'public');
+    raise exception 'FEHLER: Aktivität in 8 Tagen konnte erstellt werden';
   exception when insufficient_privilege then null;
   end;
 
@@ -323,11 +323,11 @@ begin
   exception when check_violation then null;
   end;
 
-  -- Auf morgen verschieben: verboten
+  -- Mehr als 7 Tage im Voraus verschieben: verboten (morgen ist seit Migration 4 erlaubt)
   begin
-    update public.activities set starts_at = public.today_start() + interval '1 day 10 hours'
+    update public.activities set starts_at = public.today_start() + interval '8 days 10 hours'
     where id = '00000000-0000-0000-0000-0000000000b2';
-    raise exception 'FEHLER: Aktivität konnte auf morgen verschoben werden';
+    raise exception 'FEHLER: Aktivität konnte auf in 8 Tagen verschoben werden';
   exception when insufficient_privilege then null;
   end;
 

@@ -25,6 +25,7 @@ Danach http://localhost:4200 öffnen. Für die Handy-Ansicht im Browser die Entw
    1. `supabase/migrations/20261125090000_init.sql`
    2. `supabase/migrations/20261126090000_link_access_guests.sql` (Gäste und Link-Zugriff)
    3. `supabase/migrations/20261202120000_visibility_limit_edit.sql` (Öffentlich, Freunde von Freunden, geplanter Wechsel, Personenlimit, Bearbeiten)
+   4. `supabase/migrations/20261206120000_week_ahead.sql` (Aktivitäten bis 7 Tage im Voraus)
 
    Weitere Migrationen in `supabase/migrations/` immer in der Reihenfolge des Dateinamens ausführen.
 4. **«Konto sichern» ermöglichen:** *Authentication → Sign In / Providers → Email*: «Enable Email provider» **an**, **«Confirm email» aus**.

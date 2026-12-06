@@ -45,7 +45,7 @@ export class DemoDataSource extends DataSource {
 
   // ---------- Lesen ----------
 
-  async listToday(): Promise<Activity[]> {
+  async listUpcoming(): Promise<Activity[]> {
     await this.delay();
     return [...this.activities]
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())

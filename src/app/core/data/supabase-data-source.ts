@@ -76,7 +76,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class SupabaseDataSource extends DataSource {
-  async listToday(): Promise<Activity[]> {
+  async listUpcoming(): Promise<Activity[]> {
     const { data, error } = await supabase
       .from('activity_feed')
       .select('*')

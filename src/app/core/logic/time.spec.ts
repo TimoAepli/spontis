@@ -1,4 +1,9 @@
 import {
+  addDays,
+  dayAt,
+  dayPhrase,
+  dayTitle,
+  daysFromToday,
   formatTime,
   isToday,
   isoForToday,
@@ -9,6 +14,7 @@ import {
   suggestStart,
   timeFromIso,
   todayAt,
+  upcomingDays,
 } from './time';
 
 describe('Zeit', () => {
@@ -87,5 +93,44 @@ describe('Zeit', () => {
     const b = { id: 'b', startsAt: new Date('2026-11-25T12:00:00Z') };
     const c = { id: 'c', startsAt: new Date('2026-11-25T15:00:00Z') };
     expect(sortByStart([a, b, c]).map((x) => x.id)).toEqual(['b', 'c', 'a']);
+  });
+
+  describe('Tage im Voraus', () => {
+    const now = new Date('2026-11-25T22:30:00Z'); // 23:30 am 25.11. in Zürich
+
+    it('heute und die nächsten 7 Tage, über das Monatsende', () => {
+      const days = upcomingDays(now);
+      expect(days).toHaveLength(8);
+      expect(days[0]).toBe('2026-11-25');
+      expect(days[7]).toBe('2026-12-02');
+      expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    });
+
+    it('zählt Kalendertage nach Zürcher Zeit', () => {
+      expect(daysFromToday('2026-11-25', now)).toBe(0);
+      expect(daysFromToday('2026-11-26', now)).toBe(1);
+      expect(daysFromToday('2026-11-24', now)).toBe(-1);
+    });
+
+    it('rechnet Tag und Uhrzeit in Zürcher Zeit um, auch über die Zeitumstellung', () => {
+      expect(dayAt('2026-11-27', '18:30')?.toISOString()).toBe('2026-11-27T17:30:00.000Z');
+      // 29.03.2026: Umstellung auf Sommerzeit
+      expect(dayAt('2026-03-29', '18:30')?.toISOString()).toBe('2026-03-29T16:30:00.000Z');
+      expect(dayAt('2026-11-27', '24:00')).toBeNull();
+      expect(dayAt('morgen', '18:30')).toBeNull();
+    });
+
+    it('benennt Tage', () => {
+      expect(dayTitle('2026-11-25', now)).toBe('Heute');
+      expect(dayTitle('2026-11-26', now)).toBe('Morgen');
+      expect(dayTitle('2026-11-27', now)).toBe('Freitag');
+      expect(dayPhrase(new Date('2026-11-27T17:30:00Z'), now)).toBe('am Fr 27.11.');
+    });
+
+    it('relative Zeit zeigt an anderen Tagen den Tag', () => {
+      const earlier = new Date('2026-11-25T16:00:00Z');
+      expect(relativeStart(new Date('2026-11-26T17:00:00Z'), earlier)).toBe('morgen');
+      expect(relativeShort(new Date('2026-11-28T17:00:00Z'), earlier)).toBe('am Sa 28.11.');
+    });
   });
 });

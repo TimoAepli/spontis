@@ -92,6 +92,73 @@ ion-content.map-mode app-activity-map {
   height: 100%;
 }
 
+// Tagesstreifen: heute bis in 7 Tagen
+.days {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.day {
+  flex: 1 0 44px;
+  min-height: 52px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  color: var(--sp-navy);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+
+  .weekday {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sp-muted);
+  }
+
+  .date {
+    font-family: var(--sp-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  // Punkt: an diesem Tag ist etwas los
+  .has {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: transparent;
+
+    &.on {
+      background: var(--sp-navy);
+    }
+  }
+
+  &.active {
+    background: var(--sp-navy);
+    color: #fff;
+
+    .weekday {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .has.on {
+      background: #fff;
+    }
+  }
+}
+
 // Filter: Alle / Von Freunden / Mit Freunden / Öffentlich
 .filters {
   display: flex;

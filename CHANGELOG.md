@@ -91,3 +91,6 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 
 - **Rückmeldung aus Test:** Der Hinweis «Du bist als Gast dabei …» auf der Registrierungsseite verwirrt.
   **→ Anpassung:** Hinweis entfernt. Die Registrierungsseite zeigt für alle denselben Text «Heute spontan etwas unternehmen.».
+
+- **Rückmeldung aus Test:** Man kann nur für heute etwas erstellen. Manche Treffen (z. B. am Wochenende) plant man ein paar Tage vorher.
+  **→ Anpassung:** Aktivitäten lassen sich bis **7 Tage im Voraus** erstellen. Beim Erstellen gibt es einen Tagesstreifen («Heute», «Morgen», «Mi 9.» …), die Schnellwahl («in 30 Min.») erscheint nur für heute. «Entdecken» hat oben denselben Streifen: Ein Punkt zeigt, an welchem Tag etwas los ist, Liste und Karte zeigen den gewählten Tag. Teilen-Text und Detailseite nennen den Tag («morgen 18:30», «am Sa 12.12.»). Die Datenbank erlaubt neu heute bis in 7 Tagen (Migration `20261206120000_week_ahead.sql`).

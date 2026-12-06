@@ -153,7 +153,7 @@ describe('Demo-Modus: simulierte Zusagen', () => {
   });
 
   it('Gruppen-Daten: Freunde als Ersteller und mitmachende Freunde', async () => {
-    const list = await demo.listToday();
+    const list = await demo.listUpcoming();
     const bouldern = list.find((a) => a.id === 'demo-bouldern')!;
     expect(bouldern.creatorIsFriend).toBe(false);
     expect(bouldern.friendNames).toEqual(['Sara']);

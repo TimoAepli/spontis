@@ -5,6 +5,7 @@ describe('Erstellen-Formular', () => {
   const valid: ActivityDraft = {
     category: 'sport',
     title: 'Volleyball',
+    day: '2026-11-25',
     time: '18:00',
     lat: 47.42,
     lng: 9.37,
@@ -66,7 +67,17 @@ describe('Erstellen-Formular', () => {
   });
 
   it('Bearbeiten: unveränderte Startzeit ist erlaubt, auch wenn sie vorbei ist', () => {
-    expect(validateDraft({ ...valid, time: '16:30' }, { now, originalTime: '16:30' }).time).toBeUndefined();
+    expect(validateDraft({ ...valid, time: '16:30' }, { now, original: { day: '2026-11-25', time: '16:30' } }).time).toBeUndefined();
+  });
+
+  it('erlaubt Aktivitäten bis 7 Tage im Voraus', () => {
+    expect(validateDraft({ ...valid, day: '2026-11-26', time: '09:00' }, now).time).toBeUndefined();
+    expect(validateDraft({ ...valid, day: '2026-12-02', time: '23:30' }, now).time).toBeUndefined();
+    expect(validateDraft({ ...valid, day: '2026-12-03', time: '09:00' }, now).time).toBe('Höchstens 7 Tage im Voraus.');
+  });
+
+  it('ein früherer Tag ist vorbei', () => {
+    expect(validateDraft({ ...valid, day: '2026-11-24', time: '20:00' }, now).time).toBe('Diese Zeit ist schon vorbei.');
   });
 
   it('Wechsel nur auf eine andere Sichtbarkeit', () => {

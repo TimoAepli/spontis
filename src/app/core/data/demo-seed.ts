@@ -1,3 +1,4 @@
+import { addDays, dayAt, zurichDay } from '../logic/time';
 import { Category, Friend, Participant, Profile, Visibility } from '../models';
 
 /**
@@ -74,7 +75,8 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     creator: PersonKey,
     category: Category,
     title: string,
-    startInMin: number,
+    /** Minuten ab jetzt, oder ein fester Zeitpunkt (für spätere Tage) */
+    start: number | Date,
     place: { name: string; lat: number; lng: number },
     min: number,
     visibility: Visibility,
@@ -87,7 +89,7 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     creatorInviteCode: DEMO_PEOPLE[creator].code,
     category,
     title,
-    startsAt: inMinutes(now, startInMin),
+    startsAt: typeof start === 'number' ? inMinutes(now, start) : start,
     lat: place.lat,
     lng: place.lng,
     placeName: place.name,
@@ -104,6 +106,8 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
   //   Von Freunden: Thai (Luca), Volleyball (Jonas), Feierabendbier (Sara), Spieleabend (Mia)
   //   Mit Freunden: Bouldern (Timo, Sara macht mit), Open Stage (Elena, Nina macht mit)
   //   Öffentlich:   Joggen (Noah)
+  //   Später:       Grillieren morgen (Jonas), Wanderung in 3 Tagen (Noah), Kino in 5 Tagen (Sara)
+  const inDays = (days: number, time: string) => dayAt(addDays(zurichDay(now), days), time)!;
   const activities: DemoActivity[] = [
     make('thai', 'luca', 'essen', 'Zmittag Thai am Marktplatz', 25,
       { name: 'Marktplatz', lat: 47.4245, lng: 9.3767 }, 2, 'friends', ['sara'], { max: 4 }),
@@ -119,6 +123,12 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
       { name: 'Palace, Blumenbergplatz', lat: 47.4252, lng: 9.372 }, 4, 'friends_of_friends', ['nina']),
     make('spiele', 'mia', 'anderes', 'Spieleabend mit Pizza', 300,
       { name: 'Linsebühl', lat: 47.4271, lng: 9.3843 }, 4, 'friends', ['jonas'], { max: 6 }),
+    make('grill', 'jonas', 'essen', 'Grillieren an der Sitter', inDays(1, '18:30'),
+      { name: 'Sitterbrücke', lat: 47.4119, lng: 9.3401 }, 4, 'friends', ['luca']),
+    make('wandern', 'noah', 'sport', 'Wanderung auf den Freudenberg', inDays(3, '10:00'),
+      { name: 'Bahnhof St. Gallen', lat: 47.4233, lng: 9.3697 }, 3, 'public', ['lara'], { max: 10 }),
+    make('kino', 'sara', 'kultur', 'Kino im Kinok', inDays(5, '20:15'),
+      { name: 'Kinok, Lokremise', lat: 47.4229, lng: 9.3672 }, 3, 'friends', []),
   ];
 
   const friend = (key: PersonKey, status: Friend['status'], direction: Friend['direction']): Friend => ({

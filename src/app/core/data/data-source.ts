@@ -24,8 +24,8 @@ export interface NewActivity {
  * Welche verwendet wird, entscheidet sich einmal beim Start (siehe app.config.ts).
  */
 export abstract class DataSource {
-  /** Alle für mich sichtbaren Aktivitäten von heute (Filter «heute» und «Nur Freunde» macht die Datenbank). */
-  abstract listToday(): Promise<Activity[]>;
+  /** Alle für mich sichtbaren Aktivitäten von heute bis in 7 Tagen (Zeitfenster und Sichtbarkeit prüft die Datenbank). */
+  abstract listUpcoming(): Promise<Activity[]>;
 
   /** Eine Aktivität oder null, wenn sie nicht (mehr) sichtbar ist. */
   abstract getActivity(id: string): Promise<Activity | null>;

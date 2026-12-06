@@ -1,6 +1,6 @@
 import { CATEGORIES, Category } from '../models';
 import { participation } from './participation';
-import { formatTime } from './time';
+import { dayPhrase, formatTime } from './time';
 
 export interface ShareableActivity {
   id: string;
@@ -21,11 +21,14 @@ export function sharePath(a: Pick<ShareableActivity, 'id' | 'creatorInviteCode'>
   return `/a/${a.id}?f=${encodeURIComponent(a.creatorInviteCode)}`;
 }
 
-/** Text für den Gruppenchat, z. B. «⚽ Volleyball – heute 18:00 @ Kreuzbleiche. 2/4 dabei, noch 2 fehlen. Wer kommt mit?» */
-export function shareText(a: ShareableActivity): string {
+/**
+ * Text für den Gruppenchat, z. B. «⚽ Volleyball – heute 18:00 @ Kreuzbleiche. 2/4 dabei, noch 2 fehlen. Wer kommt mit?»
+ * An einem anderen Tag «morgen 18:00» oder «am Mi 9.12. 18:00».
+ */
+export function shareText(a: ShareableActivity, now: Date = new Date()): string {
   const p = participation(a.participantCount, a.minParticipants);
   const status = p.isHappening
     ? `${p.label} – findet statt!`
     : `${p.label}, ${p.missing === 1 ? 'noch 1 fehlt' : `noch ${p.missing} fehlen`}.`;
-  return `${CATEGORIES[a.category].emoji} ${a.title} – heute ${formatTime(a.startsAt)} @ ${a.placeName}. ${status} Wer kommt mit?`;
+  return `${CATEGORIES[a.category].emoji} ${a.title} – ${dayPhrase(a.startsAt, now)} ${formatTime(a.startsAt)} @ ${a.placeName}. ${status} Wer kommt mit?`;
 }

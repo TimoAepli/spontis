@@ -9,8 +9,8 @@
       </div>
       <div class="title-row">
         <div>
-          <h1>Heute</h1>
-          <p class="date">{{ todayLabel }}</p>
+          <h1>{{ dayHeading() }}</h1>
+          <p class="date">{{ dateLabel() }}</p>
         </div>
         <ion-segment [value]="view()" (ionChange)="setView($event.detail.value)">
           <ion-segment-button value="liste">
@@ -20,6 +20,24 @@
             <ion-label>Karte</ion-label>
           </ion-segment-button>
         </ion-segment>
+      </div>
+      <!-- Tag: heute bis in 7 Tagen; Punkt = an diesem Tag ist etwas los -->
+      <div class="days" role="radiogroup" aria-label="Tag">
+        @for (d of days(); track d.value) {
+          <button
+            type="button"
+            class="day"
+            role="radio"
+            [class.active]="selectedDay() === d.value"
+            [attr.aria-checked]="selectedDay() === d.value"
+            [attr.aria-label]="d.weekday + ' ' + d.date + ', ' + d.count + (d.count === 1 ? ' Aktivität' : ' Aktivitäten')"
+            (click)="selectDay(d.value)"
+          >
+            <span class="weekday">{{ d.weekday }}</span>
+            <span class="date">{{ d.date }}</span>
+            <span class="has" [class.on]="d.count > 0" aria-hidden="true"></span>
+          </button>
+        }
       </div>
       <div class="filters" role="radiogroup" aria-label="Gruppe">
         @for (f of filters; track f.value) {
@@ -61,14 +79,19 @@
     <app-activity-map [activities]="activities()" [groups]="groupById()" />
   } @else if (activities().length === 0 && filter() !== 'all') {
     <div class="sp-empty">
-      <p class="sp-empty-title">Hier ist heute nichts</p>
-      <p>Wähle oben «Alle», um alle Aktivitäten von heute zu sehen.</p>
+      <p class="sp-empty-title">Hier ist {{ dayPhrase() }} nichts</p>
+      <p>Wähle oben «Alle», um alle Aktivitäten {{ isToday() ? 'von heute' : 'an diesem Tag' }} zu sehen.</p>
     </div>
   } @else if (activities().length === 0) {
     <div class="sp-empty">
       <img class="empty-mark" src="brand/mark.svg" alt="" width="96" height="71" />
-      <p class="sp-empty-title">Heute ist noch nichts los</p>
-      <p>Starte etwas mit dem Plus-Knopf. Deine Freunde sehen es sofort.</p>
+      @if (isToday()) {
+        <p class="sp-empty-title">Heute ist noch nichts los</p>
+        <p>Starte etwas mit dem Plus-Knopf. Deine Freunde sehen es sofort.</p>
+      } @else {
+        <p class="sp-empty-title">{{ dayHeading() }} ist noch nichts geplant</p>
+        <p>Mit dem Plus-Knopf kannst du bis 7 Tage im Voraus etwas starten.</p>
+      }
     </div>
   } @else {
     @for (section of sections(); track section.group) {

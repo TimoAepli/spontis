@@ -32,7 +32,20 @@ import {
   MIN_PARTICIPANTS,
   validateDraft,
 } from '../core/logic/activity-draft';
-import { formatTime, isoForToday, isToday, suggestStart, timeFromIso, todayAt } from '../core/logic/time';
+import {
+  dayAt,
+  dayOfMonth,
+  dayTitle,
+  formatTime,
+  isoForDay,
+  isToday,
+  longDate,
+  suggestStart,
+  timeFromIso,
+  upcomingDays,
+  weekdayAbbr,
+  zurichDay,
+} from '../core/logic/time';
 import { defaultVisibility, switchTimeIn } from '../core/logic/visibility';
 import { MetricsService } from '../core/metrics.service';
 import {
@@ -102,6 +115,7 @@ export class CreatePage implements OnInit {
   // Formularwerte
   readonly category = signal<Category | null>(null);
   readonly title = signal('');
+  readonly day = signal(zurichDay(new Date()));
   readonly time = signal(formatTime(suggestStart()));
   readonly lat = signal<number | null>(null);
   readonly lng = signal<number | null>(null);
@@ -119,7 +133,7 @@ export class CreatePage implements OnInit {
   // Bearbeiten: Ausgangslage
   readonly loading = signal(false);
   readonly initialPoint = signal<{ lat: number; lng: number } | null>(null);
-  private originalTime: string | undefined;
+  private original: { day: string; time: string } | undefined;
   private currentCount = 0;
   readonly existingSwitchAt = signal<Date | null>(null);
 
@@ -129,6 +143,7 @@ export class CreatePage implements OnInit {
   readonly draft = computed<ActivityDraft>(() => ({
     category: this.category(),
     title: this.title(),
+    day: this.day(),
     time: this.time(),
     lat: this.lat(),
     lng: this.lng(),
@@ -139,7 +154,7 @@ export class CreatePage implements OnInit {
     visibilityAfter: this.switchOn() ? this.visibilityAfter() : null,
   }));
   readonly errors = computed(() =>
-    validateDraft(this.draft(), { currentCount: this.currentCount, originalTime: this.originalTime }),
+    validateDraft(this.draft(), { currentCount: this.currentCount, original: this.original }),
   );
   /** Fehler erst nach dem ersten Absenden anzeigen. */
   readonly shownErrors = computed(() => (this.submitted() ? this.errors() : {}));
@@ -147,8 +162,29 @@ export class CreatePage implements OnInit {
   /** Mögliche Ziele für den Wechsel: alle ausser der jetzigen Sichtbarkeit */
   readonly switchTargets = computed(() => this.visibilities.filter((v) => v !== this.visibility()));
 
-  /** Schnellwahl für die Startzeit */
+  /** Wählbare Tage: heute bis in 7 Tagen («Heute», «Morgen», «Mi 9.») */
+  readonly days = upcomingDays().map((d, i) => ({
+    value: d,
+    weekday: i === 0 ? 'Heute' : i === 1 ? 'Morgen' : weekdayAbbr(d),
+    date: dayOfMonth(d),
+  }));
+  /** Beim Bearbeiten kann der bisherige Tag schon vorbei sein → trotzdem anzeigen */
+  readonly dayOptions = computed(() => {
+    const d = this.day();
+    return this.days.some((x) => x.value === d)
+      ? this.days
+      : [{ value: d, weekday: weekdayAbbr(d), date: dayOfMonth(d) }, ...this.days];
+  });
+  /** «heute», «morgen», sonst «Samstag, 12. Dezember» */
+  readonly dayHeading = computed(() => {
+    const t = dayTitle(this.day());
+    return t === 'Heute' || t === 'Morgen' ? t.toLowerCase() : longDate(this.day());
+  });
+  readonly isTodaySelected = computed(() => this.day() === zurichDay(new Date()));
+
+  /** Schnellwahl für die Startzeit (nur heute) */
   readonly quickTimes = computed(() => {
+    if (!this.isTodaySelected()) return [];
     const now = new Date();
     const fiveMin = 5 * 60000;
     return [30, 60, 120]
@@ -161,7 +197,7 @@ export class CreatePage implements OnInit {
   });
 
   // Zeit-Rad: ion-datetime braucht ein Datum mit Uhrzeit («2026-12-02T18:30»)
-  readonly timeIso = computed(() => isoForToday(this.time()));
+  readonly timeIso = computed(() => isoForDay(this.day(), this.time()));
 
   constructor() {
     addIcons({ add, remove, globeOutline, gitNetworkOutline });
@@ -183,8 +219,9 @@ export class CreatePage implements OnInit {
     }
     this.category.set(a.category);
     this.title.set(a.title);
+    this.day.set(zurichDay(a.startsAt));
     this.time.set(formatTime(a.startsAt));
-    this.originalTime = formatTime(a.startsAt);
+    this.original = { day: this.day(), time: this.time() };
     this.lat.set(a.lat);
     this.lng.set(a.lng);
     this.initialPoint.set({ lat: a.lat, lng: a.lng });
@@ -268,7 +305,7 @@ export class CreatePage implements OnInit {
     const input = {
       category: d.category!,
       title: d.title,
-      startsAt: todayAt(d.time)!,
+      startsAt: dayAt(d.day, d.time)!,
       lat: d.lat!,
       lng: d.lng!,
       placeName: d.placeName,

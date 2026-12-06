@@ -15,14 +15,14 @@ import { DataSource } from '../core/data/data-source';
 import { isDemoMode } from '../core/demo-mode';
 import { AuthService } from '../core/auth.service';
 import { ActivityGroup, GROUP_LABELS, groupActivities, groupOf } from '../core/logic/groups';
-import { sortByStart } from '../core/logic/time';
+import { dayOfMonth, dayTitle, longDate, sortByStart, upcomingDays, weekdayAbbr, zurichDay } from '../core/logic/time';
 import { Activity } from '../core/models';
 import { ActivityCardComponent } from './activity-card.component';
 import { ActivityMapComponent } from './activity-map.component';
 
 type View = 'liste' | 'karte';
 
-/** Entdecken: Aktivitäten von heute als Liste oder auf der Karte. */
+/** Entdecken: Aktivitäten eines Tages (heute bis in 7 Tagen) als Liste oder auf der Karte. */
 @Component({
   selector: 'app-discover',
   imports: [
@@ -48,13 +48,6 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
   readonly view = signal<View>('liste');
   /** Demo-Modus gut sichtbar markieren */
   readonly demo = isDemoMode();
-  /** «Mittwoch, 2. Dezember» */
-  readonly todayLabel = new Intl.DateTimeFormat('de-CH', {
-    timeZone: 'Europe/Zurich',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date());
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly now = signal(new Date());
@@ -71,12 +64,53 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
   readonly groupLabels = GROUP_LABELS;
   private readonly myId = computed(() => this.auth.profile()?.id ?? null);
 
-  /** Nach Startzeit sortiert und nach dem gewählten Filter */
-  readonly activities = computed(() => {
+  /** Gewählter Tag («2026-12-07»); null = heute */
+  private readonly pickedDay = signal<string | null>(null);
+
+  /** Tagesstreifen: heute bis in 7 Tagen, mit Anzahl Aktivitäten (nach Filter) */
+  readonly days = computed(() => {
+    const filtered = this.filtered();
+    return upcomingDays(this.now()).map((d, i) => ({
+      value: d,
+      weekday: i === 0 ? 'Heute' : i === 1 ? 'Morgen' : weekdayAbbr(d),
+      date: dayOfMonth(d),
+      count: filtered.filter((a) => zurichDay(a.startsAt) === d).length,
+    }));
+  });
+
+  /** Gewählter Tag; ist er vorbei (nach Mitternacht), gilt wieder heute */
+  readonly selectedDay = computed(() => {
+    const d = this.pickedDay();
+    const days = upcomingDays(this.now());
+    return d && days.includes(d) ? d : days[0];
+  });
+  readonly isToday = computed(() => this.selectedDay() === zurichDay(this.now()));
+  /** «Heute», «Morgen», «Mittwoch» */
+  readonly dayHeading = computed(() => dayTitle(this.selectedDay(), this.now()));
+  /** «Mittwoch, 9. Dezember» */
+  readonly dateLabel = computed(() => longDate(this.selectedDay()));
+  /** Für Texte: «heute», «morgen», «am Mittwoch» */
+  readonly dayPhrase = computed(() => {
+    const t = this.dayHeading();
+    return this.isToday() || t === 'Morgen' ? t.toLowerCase() : `am ${t}`;
+  });
+
+  /** Nach Startzeit sortiert und nach dem gewählten Filter (alle Tage) */
+  private readonly filtered = computed(() => {
     const f = this.filter();
     const sorted = sortByStart(this.all());
     return f === 'all' ? sorted : sorted.filter((a) => groupOf(a, this.myId()) === f);
   });
+
+  /** Aktivitäten des gewählten Tages */
+  readonly activities = computed(() => {
+    const day = this.selectedDay();
+    return this.filtered().filter((a) => zurichDay(a.startsAt) === day);
+  });
+
+  selectDay(day: string): void {
+    this.pickedDay.set(day);
+  }
 
   /** Für die Liste: Abschnitte «Von dir», «Von Freunden», «Mit Freunden», «Öffentlich» */
   readonly sections = computed(() => groupActivities(this.activities(), this.myId()));
@@ -121,7 +155,7 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
   async load(): Promise<void> {
     this.error.set(false);
     try {
-      this.all.set(await this.data.listToday());
+      this.all.set(await this.data.listUpcoming());
     } catch (e) {
       console.error('Aktivitäten laden fehlgeschlagen', e);
       this.error.set(true);

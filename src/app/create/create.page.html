@@ -52,7 +52,24 @@
 
     <!-- Zeit -->
     <section class="block" [class.has-error]="shownErrors().time">
-      <h2>Wann? <span class="sub">heute</span></h2>
+      <h2>Wann? <span class="sub">{{ dayHeading() }}</span></h2>
+      <!-- Tag: heute bis in 7 Tagen -->
+      <div class="days" role="radiogroup" aria-label="Tag">
+        @for (d of dayOptions(); track d.value) {
+          <button
+            type="button"
+            class="day"
+            role="radio"
+            [class.active]="day() === d.value"
+            [attr.aria-checked]="day() === d.value"
+            [attr.aria-label]="d.weekday + ' ' + d.date"
+            (click)="day.set(d.value)"
+          >
+            <span class="weekday">{{ d.weekday }}</span>
+            <span class="date">{{ d.date }}</span>
+          </button>
+        }
+      </div>
       <div class="time-row">
         <!--
           Kompaktes Zeitfeld wie das eingebaute Feld des Handys, aber fest im 24-Stunden-Format.
