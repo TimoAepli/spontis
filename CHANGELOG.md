@@ -85,3 +85,6 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 
 - **Rückmeldung aus Test:** Das Abzeichen «Powered by Netlify» stört und wirkt unprofessionell.
   **→ Anpassung:** Hosting zu **Vercel** gewechselt (gratis, ohne Abzeichen). Neue Adresse: **https://spontis-sg.vercel.app**. Der Streifen für das Abzeichen ist entfernt, die App geht wieder bis zum unteren Rand.
+
+- **Rückmeldung aus Test:** Den Anzeigenamen kann man nach der Registrierung nicht mehr ändern.
+  **→ Anpassung:** Im Profil steht neben dem Namen «Ändern». Der neue Anzeigename (1–40 Zeichen) wird gespeichert und erscheint überall, wo der Name vorkommt (Zusagen, Freunde, Ersteller).

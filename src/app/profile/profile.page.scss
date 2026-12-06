@@ -26,6 +26,27 @@ ion-title {
     margin: 4px 0 0;
     color: var(--sp-muted);
   }
+
+  .me-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .edit-name {
+    min-height: 48px;
+  }
+
+  .name-form {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .name-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
 }
 
 .avatar {

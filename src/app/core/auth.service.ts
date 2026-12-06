@@ -118,6 +118,30 @@ export class AuthService {
     return 'ok';
   }
 
+  /** Anzeigenamen im Profil ändern. Im Demo-Modus nur lokal. */
+  async updateDisplayName(displayName: string): Promise<boolean> {
+    const p = this._profile();
+    if (!p) return false;
+    const first_name = displayName.trim();
+    if (this.isDemo) {
+      DEMO_ME.first_name = first_name;
+      this._profile.set({ ...p, first_name });
+      return true;
+    }
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ first_name })
+      .eq('id', p.id)
+      .select(PROFILE_COLUMNS)
+      .single();
+    if (error) {
+      console.error('Anzeigename speichern fehlgeschlagen', error);
+      return false;
+    }
+    this._profile.set(data);
+    return true;
+  }
+
   /**
    * Konto sichern: E-Mail und Passwort hinterlegen.
    * Supabase verlangt zuerst die E-Mail, danach das Passwort.

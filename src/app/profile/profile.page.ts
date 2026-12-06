@@ -24,6 +24,7 @@ import {
   normalizeInviteCode,
 } from '../core/logic/friends';
 import { emailError, passwordError } from '../core/logic/account';
+import { firstNameError } from '../core/logic/username';
 import { Friend } from '../core/models';
 import { appLink, ShareService } from '../core/share.service';
 
@@ -57,6 +58,12 @@ export class ProfilePage implements ViewWillEnter {
   readonly code = signal('');
   readonly busy = signal(false);
   readonly message = signal<{ text: string; ok: boolean } | null>(null);
+
+  // Anzeigename ändern
+  readonly editingName = signal(false);
+  readonly nameInput = signal('');
+  readonly nameBusy = signal(false);
+  readonly nameError = signal<string | null>(null);
 
   // Konto sichern
   readonly secureEmail = signal('');
@@ -163,6 +170,34 @@ export class ProfilePage implements ViewWillEnter {
       ],
     });
     await alert.present();
+  }
+
+  // ---------- Anzeigename ändern ----------
+
+  startEditName(): void {
+    this.nameInput.set(this.auth.profile()?.first_name ?? '');
+    this.nameError.set(null);
+    this.editingName.set(true);
+  }
+
+  cancelEditName(): void {
+    this.editingName.set(false);
+    this.nameError.set(null);
+  }
+
+  async saveName(): Promise<void> {
+    const error = firstNameError(this.nameInput());
+    this.nameError.set(error);
+    if (error) return;
+    if (this.nameInput().trim() === this.auth.profile()?.first_name) {
+      this.editingName.set(false);
+      return;
+    }
+    this.nameBusy.set(true);
+    const ok = await this.auth.updateDisplayName(this.nameInput());
+    this.nameBusy.set(false);
+    if (ok) this.editingName.set(false);
+    else this.nameError.set('Das hat nicht geklappt. Prüfe die Internetverbindung.');
   }
 
   leaveDemo(): void {

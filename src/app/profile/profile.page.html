@@ -12,10 +12,41 @@
   @if (auth.profile(); as p) {
     <section class="me">
       <div class="avatar" aria-hidden="true">{{ p.first_name.charAt(0).toUpperCase() }}</div>
-      <div>
-        <h2>{{ p.first_name }}</h2>
-        <p class="username">{{ p.username ? '@' + p.username : 'Gast' }}</p>
-      </div>
+      @if (editingName()) {
+        <form class="name-form" (ngSubmit)="saveName()" novalidate>
+          <ion-input
+            class="sp-input"
+            name="displayName"
+            aria-label="Anzeigename"
+            placeholder="Anzeigename"
+            autocomplete="given-name"
+            [maxlength]="40"
+            [ngModel]="nameInput()"
+            (ngModelChange)="nameInput.set($event ?? '')"
+          />
+          @if (nameError(); as err) {
+            <p class="message" role="alert">{{ err }}</p>
+          }
+          <div class="name-actions">
+            <ion-button type="submit" size="small" [disabled]="nameBusy()">
+              @if (nameBusy()) {
+                <ion-spinner name="crescent" />
+              } @else {
+                Speichern
+              }
+            </ion-button>
+            <ion-button type="button" size="small" fill="clear" color="medium" (click)="cancelEditName()">
+              Abbrechen
+            </ion-button>
+          </div>
+        </form>
+      } @else {
+        <div class="me-text">
+          <h2>{{ p.first_name }}</h2>
+          <p class="username">{{ p.username ? '@' + p.username : 'Gast' }}</p>
+        </div>
+        <ion-button class="edit-name" fill="clear" size="small" (click)="startEditName()">Ändern</ion-button>
+      }
     </section>
 
     <!-- Offene Anfragen an mich: zuoberst, damit man sie sieht -->
