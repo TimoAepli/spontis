@@ -81,6 +81,90 @@ ion-back-button {
 }
 
 // Zeit: kompaktes Feld (24 h) und Schnellwahl in einer Zeile
+// Vorschläge unter dem Titel: horizontal scrollbar
+.suggest-label {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sp-muted);
+}
+
+.suggestions {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--ion-padding, 16px));
+  padding: 0 var(--ion-padding, 16px) 2px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--ion-padding, 16px);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.suggestion {
+  flex: 0 0 auto;
+  max-width: 220px;
+  min-height: 56px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+  color: var(--sp-navy);
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  scroll-snap-align: start;
+
+  > ion-icon {
+    flex: 0 0 auto;
+    font-size: 20px;
+  }
+
+  .s-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .s-place {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--sp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    ion-icon {
+      flex: 0 0 auto;
+      font-size: 12px;
+    }
+  }
+
+  &.active {
+    border-color: var(--sp-navy);
+    background: var(--sp-navy);
+    color: #fff;
+
+    .s-place {
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+}
+
 // Tagesstreifen: heute bis in 7 Tagen, horizontal scrollbar
 .days {
   display: flex;

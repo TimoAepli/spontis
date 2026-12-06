@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -46,6 +46,7 @@ import {
   weekdayAbbr,
   zurichDay,
 } from '../core/logic/time';
+import { Suggestion, suggestionsFor } from '../core/logic/suggestions';
 import { defaultVisibility, switchTimeIn } from '../core/logic/visibility';
 import { MetricsService } from '../core/metrics.service';
 import {
@@ -162,6 +163,29 @@ export class CreatePage implements OnInit {
   /** Mögliche Ziele für den Wechsel: alle ausser der jetzigen Sichtbarkeit */
   readonly switchTargets = computed(() => this.visibilities.filter((v) => v !== this.visibility()));
 
+  /** Vorschläge unter dem Titel: passend zu Kategorie und eingegebenem Titel (nur beim Erstellen) */
+  readonly suggestions = computed(() => (this.isEdit() ? [] : suggestionsFor(this.category(), this.title())));
+
+  categoryIcon(c: Category): string {
+    return CATEGORIES[c].icon;
+  }
+
+  /** Ist dieser Vorschlag gerade übernommen? */
+  isApplied(s: Suggestion): boolean {
+    return this.title() === s.title && this.lat() === s.lat && this.lng() === s.lng;
+  }
+
+  /** Vorschlag übernehmen: Titel und Treffpunkt werden überschrieben, Kategorie passend gesetzt. */
+  applySuggestion(s: Suggestion): void {
+    if (this.category() !== s.category) this.selectCategory(s.category);
+    this.title.set(s.title);
+    this.lat.set(s.lat);
+    this.lng.set(s.lng);
+    this.placeName.set(s.placeName);
+    // Karte zeigt den neuen Treffpunkt
+    this.initialPoint.set({ lat: s.lat, lng: s.lng });
+  }
+
   /** Wählbare Tage: heute bis in 7 Tagen («Heute», «Morgen», «Mi 9.») */
   readonly days = upcomingDays().map((d, i) => ({
     value: d,
@@ -199,8 +223,17 @@ export class CreatePage implements OnInit {
   // Zeit-Rad: ion-datetime braucht ein Datum mit Uhrzeit («2026-12-02T18:30»)
   readonly timeIso = computed(() => isoForDay(this.day(), this.time()));
 
+  private readonly suggestRow = viewChild<ElementRef<HTMLElement>>('suggestRow');
+
   constructor() {
     addIcons({ add, remove, globeOutline, gitNetworkOutline });
+    // Neue Reihenfolge der Vorschläge → wieder beim ersten (passendsten) beginnen
+    const order = computed(() => this.suggestions().map((s) => s.title).join('|'));
+    effect(() => {
+      order();
+      const row = this.suggestRow()?.nativeElement;
+      if (row) requestAnimationFrame(() => (row.scrollLeft = 0));
+    });
   }
 
   async ngOnInit(): Promise<void> {

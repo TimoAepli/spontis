@@ -97,3 +97,6 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 
 - **Rückmeldung aus Test:** In «Entdecken» muss man die Aktivitäten suchen, bei denen man schon zugesagt hat.
   **→ Anpassung:** Die Liste beginnt mit dem Abschnitt «Du bist dabei» (inkl. eigener Aktivitäten). Danach folgen die übrigen Gruppen. Innerhalb jedes Abschnitts sind die Aktivitäten zeitlich geordnet.
+
+- **Rückmeldung aus Test:** Beim Erstellen fällt einem oft nicht spontan ein Titel und ein passender Treffpunkt ein.
+  **→ Anpassung:** Unter dem Titel erscheint ein Slider mit Vorschlägen (z. B. «Volleyball · Kreuzbleiche», «Feierabendbier · Gallusplatz»). Gezeigt werden Vorschläge der gewählten Kategorie, passende zum eingegebenen Titel zuerst (auch über Suchwörter wie «bier» oder «bbq»). Antippen überschreibt Titel und Treffpunkt und setzt die Karte. Beim Bearbeiten gibt es keine Vorschläge.

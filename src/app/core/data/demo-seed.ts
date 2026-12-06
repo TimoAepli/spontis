@@ -124,11 +124,11 @@ export function buildDemoSeed(now: Date = new Date()): DemoSeed {
     make('spiele', 'mia', 'anderes', 'Spieleabend mit Pizza', 300,
       { name: 'Linsebühl', lat: 47.4271, lng: 9.3843 }, 4, 'friends', ['jonas'], { max: 6 }),
     make('grill', 'jonas', 'essen', 'Grillieren an der Sitter', inDays(1, '18:30'),
-      { name: 'Sitterbrücke', lat: 47.4119, lng: 9.3401 }, 4, 'friends', ['luca']),
+      { name: 'Sitter beim Kubel', lat: 47.4022, lng: 9.3245 }, 4, 'friends', ['luca']),
     make('wandern', 'noah', 'sport', 'Wanderung auf den Freudenberg', inDays(3, '10:00'),
       { name: 'Bahnhof St. Gallen', lat: 47.4233, lng: 9.3697 }, 3, 'public', ['lara'], { max: 10 }),
     make('kino', 'sara', 'kultur', 'Kino im Kinok', inDays(5, '20:15'),
-      { name: 'Kinok, Lokremise', lat: 47.4229, lng: 9.3672 }, 3, 'friends', []),
+      { name: 'Kinok, Lokremise', lat: 47.4218, lng: 9.3658 }, 3, 'friends', []),
   ];
 
   const friend = (key: PersonKey, status: Friend['status'], direction: Friend['direction']): Friend => ({

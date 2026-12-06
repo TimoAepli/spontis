@@ -48,6 +48,31 @@
       @if (shownErrors().title; as err) {
         <p class="error">{{ err }}</p>
       }
+      @if (suggestions().length > 0) {
+        <!-- Vorschläge: Antippen übernimmt Titel und Treffpunkt -->
+        <p class="suggest-label">Vorschläge</p>
+        <div #suggestRow class="suggestions">
+          @for (s of suggestions(); track s.title) {
+            <button
+              type="button"
+              class="suggestion"
+              [class.active]="isApplied(s)"
+              [attr.aria-pressed]="isApplied(s)"
+              [attr.aria-label]="s.title + ', ' + s.placeName + ' übernehmen'"
+              (click)="applySuggestion(s)"
+            >
+              <ion-icon [name]="categoryIcon(s.category)" aria-hidden="true" />
+              <span class="s-text">
+                <strong>{{ s.title }}</strong>
+                <span class="s-place">
+                  <ion-icon name="location-outline" aria-hidden="true" />
+                  {{ s.placeName }}
+                </span>
+              </span>
+            </button>
+          }
+        </div>
+      }
     </section>
 
     <!-- Zeit -->
