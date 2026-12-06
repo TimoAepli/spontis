@@ -28,6 +28,21 @@ describe('Gruppen in «Entdecken»', () => {
     expect(groups[0].items.map((x) => x.id)).toEqual(['f']);
   });
 
+  it('Aktivitäten, bei denen ich dabei bin, kommen zuoberst und bleiben zeitlich geordnet', () => {
+    const groups = groupActivities(
+      [
+        { ...a('f1', 'luca', true), isJoined: false },
+        { ...a('p1', 'noah', false), isJoined: true },
+        { ...a('m1', 'me', false), isJoined: true },
+        { ...a('p2', 'noah', false), isJoined: false },
+      ],
+      'me',
+    );
+    expect(groups.map((g) => g.group)).toEqual(['joined', 'friends', 'public']);
+    expect(groups[0].items.map((x) => x.id)).toEqual(['p1', 'm1']);
+    expect(groups[2].items.map((x) => x.id)).toEqual(['p2']);
+  });
+
   it('nennt mitmachende Freunde', () => {
     expect(friendsLine([])).toBe('');
     expect(friendsLine(['Sara'])).toBe('Mit Sara');

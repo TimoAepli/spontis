@@ -207,6 +207,7 @@ ion-content.map-mode app-activity-map {
   background: var(--sp-navy);
 
   &.grp-mine,
+  &.grp-joined,
   .grp-mine > & {
     background: #fff;
     border: 2.5px solid var(--sp-spark);

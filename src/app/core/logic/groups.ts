@@ -29,14 +29,29 @@ export const GROUP_LABELS: Record<ActivityGroup, string> = {
   public: 'Öffentlich',
 };
 
-/** Teilt die (nach Zeit sortierte) Liste in Gruppen auf; leere Gruppen fallen weg. */
-export function groupActivities<T extends GroupInput>(
+/** Abschnitte der Liste: zuoberst «Du bist dabei», danach die Gruppen. */
+export type ListSection = 'joined' | ActivityGroup;
+
+export const SECTION_LABELS: Record<ListSection, string> = {
+  joined: 'Du bist dabei',
+  ...GROUP_LABELS,
+};
+
+/**
+ * Teilt die (nach Zeit sortierte) Liste in Abschnitte auf; leere fallen weg.
+ * Aktivitäten, bei denen ich dabei bin (auch eigene), kommen zuoberst; die Reihenfolge
+ * innerhalb eines Abschnitts bleibt zeitlich.
+ */
+export function groupActivities<T extends GroupInput & { isJoined?: boolean }>(
   items: readonly T[],
   myId: string | null,
-): { group: ActivityGroup; items: T[] }[] {
-  return GROUP_ORDER.map((group) => ({ group, items: items.filter((a) => groupOf(a, myId) === group) })).filter(
-    (g) => g.items.length > 0,
-  );
+): { group: ListSection; items: T[] }[] {
+  const joined = items.filter((a) => a.isJoined);
+  const rest = items.filter((a) => !a.isJoined);
+  return [
+    { group: 'joined' as ListSection, items: joined },
+    ...GROUP_ORDER.map((group) => ({ group, items: rest.filter((a) => groupOf(a, myId) === group) })),
+  ].filter((g) => g.items.length > 0);
 }
 
 /** «Mit Sara» / «Mit Sara und Luca» / «Mit Sara, Luca und 2 weiteren Freunden» */

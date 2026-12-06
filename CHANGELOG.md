@@ -94,3 +94,6 @@ Ab den Tests mit der Zielgruppe (03.–05.12.2026) gilt das Format:
 
 - **Rückmeldung aus Test:** Man kann nur für heute etwas erstellen. Manche Treffen (z. B. am Wochenende) plant man ein paar Tage vorher.
   **→ Anpassung:** Aktivitäten lassen sich bis **7 Tage im Voraus** erstellen. Beim Erstellen gibt es einen Tagesstreifen («Heute», «Morgen», «Mi 9.» …), die Schnellwahl («in 30 Min.») erscheint nur für heute. «Entdecken» hat oben denselben Streifen: Ein Punkt zeigt, an welchem Tag etwas los ist, Liste und Karte zeigen den gewählten Tag. Teilen-Text und Detailseite nennen den Tag («morgen 18:30», «am Sa 12.12.»). Die Datenbank erlaubt neu heute bis in 7 Tagen (Migration `20261206120000_week_ahead.sql`).
+
+- **Rückmeldung aus Test:** In «Entdecken» muss man die Aktivitäten suchen, bei denen man schon zugesagt hat.
+  **→ Anpassung:** Die Liste beginnt mit dem Abschnitt «Du bist dabei» (inkl. eigener Aktivitäten). Danach folgen die übrigen Gruppen. Innerhalb jedes Abschnitts sind die Aktivitäten zeitlich geordnet.

@@ -14,7 +14,7 @@ import {
 import { DataSource } from '../core/data/data-source';
 import { isDemoMode } from '../core/demo-mode';
 import { AuthService } from '../core/auth.service';
-import { ActivityGroup, GROUP_LABELS, groupActivities, groupOf } from '../core/logic/groups';
+import { ActivityGroup, GROUP_LABELS, groupActivities, groupOf, SECTION_LABELS } from '../core/logic/groups';
 import { dayOfMonth, dayTitle, longDate, sortByStart, upcomingDays, weekdayAbbr, zurichDay } from '../core/logic/time';
 import { Activity } from '../core/models';
 import { ActivityCardComponent } from './activity-card.component';
@@ -61,7 +61,7 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
     { value: 'with_friends' as const, label: GROUP_LABELS.with_friends },
     { value: 'public' as const, label: GROUP_LABELS.public },
   ];
-  readonly groupLabels = GROUP_LABELS;
+  readonly groupLabels = SECTION_LABELS;
   private readonly myId = computed(() => this.auth.profile()?.id ?? null);
 
   /** Gewählter Tag («2026-12-07»); null = heute */
@@ -112,7 +112,7 @@ export class DiscoverPage implements ViewWillEnter, OnDestroy {
     this.pickedDay.set(day);
   }
 
-  /** Für die Liste: Abschnitte «Von dir», «Von Freunden», «Mit Freunden», «Öffentlich» */
+  /** Für die Liste: zuoberst «Du bist dabei», dann «Von dir», «Von Freunden», «Mit Freunden», «Öffentlich» */
   readonly sections = computed(() => groupActivities(this.activities(), this.myId()));
 
   /** Für die Karte: Gruppe pro Aktivität (Farbe der Pins) */
